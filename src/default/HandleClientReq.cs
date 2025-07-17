@@ -14,11 +14,14 @@ class HandleClientReq
         
         int msgSize = 0;
         //int corrID = 7;
+        Int16 errCode = 35;
         byte[] msgSizeBytes = BitConverter.GetBytes(msgSize);
         byte[] corrIDBytes = request[8..12];
+        byte[] errCodeBytes = BitConverter.GetBytes(errCode);
+        Array.Reverse(errCodeBytes);
         //Array.Reverse(msgSizeBytes);
         //Array.Reverse(corrIDBytes);
-        byte[] response = [..msgSizeBytes, ..corrIDBytes];
+        byte[] response = [..msgSizeBytes, ..corrIDBytes, ..errCodeBytes];
         stream.Write(response, 0, response.Length);
 
     }
