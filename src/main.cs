@@ -12,5 +12,5 @@ while (true)
 {
     TcpClient client = server.AcceptTcpClient();
     using NetworkStream stream = client.GetStream();
-    HandleClientReq.ParseCorrelationID(stream);
+    HandleClientReq.HandleAPIVersionReq(stream);
 }
