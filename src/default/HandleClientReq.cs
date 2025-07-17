@@ -42,7 +42,6 @@ class HandleClientReq
         byte[] request = new byte[1024];
         _ = stream.Read(request, 0, 1024);
 
-
         byte[] corrIDBytes = request[8..12];
         byte[] errCodeBytes = [0, 0];
         byte[] apiVersionArrayLen = [2];
