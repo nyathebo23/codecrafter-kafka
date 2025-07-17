@@ -12,5 +12,6 @@ while (true)
 {
     TcpClient client = server.AcceptTcpClient();
     using NetworkStream stream = client.GetStream();
+    while (true)
     HandleClientReq.HandleAPIVersionReq(stream);
 }
