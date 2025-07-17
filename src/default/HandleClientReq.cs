@@ -43,6 +43,14 @@ class HandleClientReq
         _ = stream.Read(request, 0, 1024);
 
         byte[] corrIDBytes = request[8..12];
+        Int16 apiVersion = BitConverter.ToInt16([request[7], request[6]]);
+        if (apiVersion > 4 || apiVersion < 0)
+        {
+            byte[] resp = [0, 0, 0, 0, .. corrIDBytes, ..Int16ToBigEndianBytes(35)];
+            stream.Write(resp, 0, resp.Length);
+            return;
+        }
+        
         byte[] errCodeBytes = [0, 0];
         byte[] apiVersionArrayLen = [2];
         byte[] apiKeyBytes = Int16ToBigEndianBytes(18);
