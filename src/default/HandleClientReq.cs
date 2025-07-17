@@ -49,11 +49,11 @@ class HandleClientReq
         byte[] minAPIVersion = Int16ToBigEndianBytes(0);
         byte[] maxAPIVersion = Int16ToBigEndianBytes(4);
 
-        int msgSize = 14;
+        int msgSize = 19;
 
         byte[] msgSizeBytes = Int32ToBigEndianBytes(msgSize);
         byte[] response = [.. msgSizeBytes, .. corrIDBytes, .. errCodeBytes, ..apiVersionArrayLen, 
-            ..apiKeyBytes, ..minAPIVersion, ..maxAPIVersion, 0];
+            ..apiKeyBytes, ..minAPIVersion, ..maxAPIVersion, 0, 0, 0, 0, 0, 0];
         stream.Write(response, 0, response.Length);
 
     }
