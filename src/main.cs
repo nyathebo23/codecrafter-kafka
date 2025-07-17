@@ -10,8 +10,13 @@ server.Start();
 //server.AcceptSocket(); // wait for client
 while (true)
 {
-    TcpClient client = server.AcceptTcpClient();
-    using NetworkStream stream = client.GetStream();
-    while (true)
-    HandleClientReq.HandleAPIVersionReq(stream);
+    Task task = Task.Run(() =>
+    {
+        TcpClient client = server.AcceptTcpClient();
+        using NetworkStream stream = client.GetStream();
+        while (true)
+            HandleClientReq.HandleAPIVersionReq(stream);
+    });
+
 }
+
