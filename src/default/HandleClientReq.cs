@@ -16,8 +16,8 @@ class HandleClientReq
         //int corrID = 7;
         byte[] msgSizeBytes = BitConverter.GetBytes(msgSize);
         byte[] corrIDBytes = request[8..12];
-        Array.Reverse(msgSizeBytes);
-        Array.Reverse(corrIDBytes);
+        //Array.Reverse(msgSizeBytes);
+        //Array.Reverse(corrIDBytes);
         byte[] response = [..msgSizeBytes, ..corrIDBytes];
         stream.Write(response, 0, response.Length);
 
