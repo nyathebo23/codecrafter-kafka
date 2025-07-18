@@ -34,16 +34,15 @@ class HandleClientReq
         }
         
         byte[] errCodeBytes = [0, 0];
-        byte[] apiVersionArrayLen = [2];
-        byte[] apiKeyBytes = Int16ToBigEndianBytes(18);
-        byte[] minAPIVersion = Int16ToBigEndianBytes(0);
-        byte[] maxAPIVersion = Int16ToBigEndianBytes(4);
+        byte[] apiVersionArrayLen = [3];
 
-        int msgSize = 19;
+        byte[] apiVersionDescBytes = [.. Int16ToBigEndianBytes(18), 0, 0, .. Int16ToBigEndianBytes(4)];
+        byte[] DTPAPIDescBytes = [.. Int16ToBigEndianBytes(75), 0, 0, .. Int16ToBigEndianBytes(1)];
+        int msgSize = corrIDBytes.Length + errCodeBytes.Length + 20 ;
 
         byte[] msgSizeBytes = Int32ToBigEndianBytes(msgSize);
         byte[] response = [.. msgSizeBytes, .. corrIDBytes, .. errCodeBytes, ..apiVersionArrayLen, 
-            ..apiKeyBytes, ..minAPIVersion, ..maxAPIVersion, 0, 0, 0, 0, 0, 0];
+            ..apiVersionDescBytes, 0, ..DTPAPIDescBytes, 0, 0, 0, 0, 0, 0];
         stream.Write(response, 0, response.Length);
 
     }
