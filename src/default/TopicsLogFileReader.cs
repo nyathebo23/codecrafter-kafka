@@ -142,15 +142,16 @@ class TopicsLogFileReader
 
     private static byte[] ConcatByteArrays(List<byte[]> list)
     {
-        int totalLength = 0;
         byte[] listLenBytes = Utils.EncodeVarint((uint)list.Count + 1);
         int listBLen = listLenBytes.Length;
+        int totalLength = listBLen;
+
         foreach (var arr in list)
         {
             totalLength += arr.Length;
         }
 
-        byte[] result = new byte[totalLength + listBLen];
+        byte[] result = new byte[totalLength];
         Buffer.BlockCopy(listLenBytes, 0, result, 0, listBLen);
 
         int offset = listBLen;
@@ -159,7 +160,7 @@ class TopicsLogFileReader
             Buffer.BlockCopy(arr, 0, result, offset, arr.Length);
             offset += arr.Length;
         }
-
+        Console.WriteLine(result.Length);
         return result;
     }
 
