@@ -77,7 +77,7 @@ class Utils
                 numBytes[i] += 128;
             }
         }
-        return numBytes.ToArray();
+        return [.. numBytes];
     }
 
 }

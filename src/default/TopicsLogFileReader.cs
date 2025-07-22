@@ -46,13 +46,14 @@ class TopicsLogFileReader
                 nextIndex += keyLength;
             }
             (_, nextIndex) = Utils.SignedVarint(filedata, nextIndex);
-            byte valueType = filedata[nextIndex];
+            byte valueType = filedata[nextIndex+1];
             Console.WriteLine($"{recordLength} {valueType}");
 
             if (valueType == 2)
             {
-                (int nameLength, nextIndex) = Utils.Varint(filedata, nextIndex + 2);    
+                (int nameLength, nextIndex) = Utils.Varint(filedata, nextIndex + 3);    
                 string name = Encoding.UTF8.GetString(filedata, nextIndex, nameLength - 1);
+                Console.WriteLine($"{recordLength} {valueType} {name}");
 
                 int topicInd = topicsName.FindIndex(topicname => topicname.Item1 == name);
                 if (topicInd != -1)
