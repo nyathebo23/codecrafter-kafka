@@ -73,6 +73,7 @@ class HandleClientReq
             topicNameLength -= 1;
             int endNameInd = nextIndex + topicNameLength;
             byte[] topicNameBytes = requestData[startNameInd..endNameInd];
+            Console.WriteLine(Encoding.UTF8.GetString(topicNameBytes));
             topicArray.Add((Encoding.UTF8.GetString(topicNameBytes), topicNameBytes));
             startNameInd = endNameInd + 1;
         }
