@@ -1,6 +1,7 @@
 ﻿
 using System.Collections.Concurrent;
 using System.Text;
+using System.Xml.Linq;
 
 namespace Kafka.ProcessReqData;
 
@@ -46,11 +47,12 @@ class TopicsLogFileReader
             }
             (_, nextIndex) = Utils.SignedVarint(filedata, nextIndex);
             byte valueType = filedata[nextIndex];
+            Console.WriteLine($"{recordLength} {valueType}");
+
             if (valueType == 2)
             {
                 (int nameLength, nextIndex) = Utils.Varint(filedata, nextIndex + 2);    
                 string name = Encoding.UTF8.GetString(filedata, nextIndex, nameLength - 1);
-                Console.WriteLine($"{recordLength} {name}");
 
                 int topicInd = topicsName.FindIndex(topicname => topicname.Item1 == name);
                 if (topicInd != -1)
