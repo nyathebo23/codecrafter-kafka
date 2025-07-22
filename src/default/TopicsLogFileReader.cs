@@ -111,9 +111,9 @@ class TopicsLogFileReader
         {
             byte[] topicUUID = topicsUUID[i];
             byte[] topicBuff;
-            Console.WriteLine($"aaa {topicUUID}");
+            Console.WriteLine($"aaa {topicUUID == null}");
 
-            if (topicUUID.Length != 0)
+            if (topicUUID is not null)
             {
                 byte[] partitionArray = MakePartitionBuffer(topicUUID, partitionsOffset);
                 topicBuff = [0, 0, .. topicsName[i].Item2, .. topicUUID, 0, .. partitionArray];
