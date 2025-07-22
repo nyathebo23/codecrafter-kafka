@@ -86,6 +86,7 @@ class TopicsLogFileReader
                 partitions.Add([0, 0, ..partitionIndex, ..leaderID, ..leaderEpoch, ..replicaNodes, ..ISRNodes, 1, 1, 1, 0]);
             }
         }
+        Console.WriteLine(partitions.Count);
         return ConcatByteArrays(partitions);
     }
 
