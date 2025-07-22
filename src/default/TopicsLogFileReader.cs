@@ -151,7 +151,7 @@ class TopicsLogFileReader
         }
 
         byte[] result = new byte[totalLength + listBLen];
-        Buffer.BlockCopy(result, 0, result, 0, listBLen);
+        Buffer.BlockCopy(listLenBytes, 0, result, 0, listBLen);
 
         int offset = listBLen;
         foreach (var arr in list)
@@ -159,7 +159,6 @@ class TopicsLogFileReader
             Buffer.BlockCopy(arr, 0, result, offset, arr.Length);
             offset += arr.Length;
         }
-        Console.WriteLine(result.Length);
 
         return result;
     }
