@@ -111,7 +111,7 @@ class TopicsLogFileReader
         {
             byte[] topicUUID = topicsUUID[i];
             byte[] topicBuff;
-            Console.WriteLine("5555555555");
+            Console.WriteLine($"aaa {topicUUID}");
 
             if (topicUUID.Length != 0)
             {
