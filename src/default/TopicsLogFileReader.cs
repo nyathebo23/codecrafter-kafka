@@ -57,7 +57,7 @@ class TopicsLogFileReader
             recordsCount += 1;
             startIndex += recordLength;
         }
-        Console.WriteLine($"{startIndex} {filedata.Length}");
+        Console.WriteLine($"{startIndex} {filedata.Length} {topicsUUID.Length}");
         return FinaliseMakeTopicsBuffer(topicsUUID, topicsCount, partitionsOffset, topicsName);
     }
 
@@ -120,6 +120,7 @@ class TopicsLogFileReader
             }
             else
             {
+                Console.WriteLine("777777777777");
                 topicBuff = [.. errorCodeBytes, .. topicsName[i].Item2, .. topicUUIDDefault, 0];
             }
             topicBuff = [.. topicBuff, 0, 0, 13, 248, 0];
