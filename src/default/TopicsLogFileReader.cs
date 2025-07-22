@@ -57,24 +57,21 @@ class TopicsLogFileReader
             recordsCount += 1;
             startIndex += recordLength;
         }
-        Console.WriteLine($"{startIndex} {filedata.Length} {topicsUUID.Length}");
+
         return FinaliseMakeTopicsBuffer(topicsUUID, topicsCount, partitionsOffset, topicsName);
     }
 
     private byte[] MakePartitionBuffer(byte[] topicUUID, List<int> partitionOffsets)
     {
         List<byte[]> partitions = [];
-        Console.WriteLine("6666666666666");
 
         foreach (int offset in partitionOffsets)
         {
             int startUUID = offset + 4;
             int endUUID = startUUID + 16;
-            Console.WriteLine("3333333333333");
 
             byte[] topicUUIDP = filedata[startUUID..endUUID];
             if (CompareArray(topicUUID, topicUUIDP)) {
-                Console.WriteLine("00000000000000");
                 byte[] partitionIndex = filedata[offset..startUUID];
                 (int lengthReplicasArray, _) = Utils.Varint(filedata, endUUID);
                 lengthReplicasArray -= 1;
@@ -86,11 +83,9 @@ class TopicsLogFileReader
                 byte[] ISRNodes = filedata[endReplicaArray..endISRNodes];   
                 int startLeader = endISRNodes + 2;
                 int endLeader = startLeader + 4;
-                Console.WriteLine("11111111111111111");
 
                 byte[] leaderID = filedata[startLeader..endLeader];
                 byte[] leaderEpoch = filedata[endLeader..(endLeader + 4)];
-                Console.WriteLine("222222222222");
 
                 partitions.Add([0, 0, ..partitionIndex, ..leaderID, ..leaderEpoch, ..replicaNodes, ..ISRNodes, 1, 1, 1, 0]);
             }
@@ -111,8 +106,6 @@ class TopicsLogFileReader
         {
             byte[] topicUUID = topicsUUID[i];
             byte[] topicBuff;
-            Console.WriteLine($"aaa {topicUUID == null}");
-
             if (topicUUID is not null)
             {
                 byte[] partitionArray = MakePartitionBuffer(topicUUID, partitionsOffset);
@@ -120,7 +113,6 @@ class TopicsLogFileReader
             }
             else
             {
-                Console.WriteLine("777777777777");
                 topicBuff = [.. errorCodeBytes, .. topicsName[i].Item2, .. topicUUIDDefault, 0];
             }
             topicBuff = [.. topicBuff, 0, 0, 13, 248, 0];
