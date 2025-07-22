@@ -72,7 +72,7 @@ class HandleClientReq
             (int topicNameLength, int nextIndex) = Utils.Varint(requestData, startNameInd);
             topicNameLength -= 1;
             int endNameInd = nextIndex + topicNameLength;
-            Console.WriteLine(requestData[nextIndex..endNameInd]);
+            Console.WriteLine(Encoding.UTF8.GetString(requestData[nextIndex..endNameInd]));
             topicArray.Add((Encoding.UTF8.GetString(requestData[nextIndex..endNameInd]), requestData[startNameInd..endNameInd]));
             startNameInd = endNameInd + 1;
         }
