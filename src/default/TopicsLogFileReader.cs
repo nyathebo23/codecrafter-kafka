@@ -70,6 +70,7 @@ class TopicsLogFileReader
             int endUUID = startUUID + 16;
             byte[] topicUUIDP = filedata[startUUID..endUUID];
             if (CompareArray(topicUUID, topicUUIDP)) {
+                Console.WriteLine("00000000000000");
                 byte[] partitionIndex = filedata[offset..startUUID];
                 (int lengthReplicasArray, _) = Utils.Varint(filedata, endUUID);
                 lengthReplicasArray -= 1;
@@ -81,8 +82,12 @@ class TopicsLogFileReader
                 byte[] ISRNodes = filedata[endReplicaArray..endISRNodes];   
                 int startLeader = endISRNodes + 2;
                 int endLeader = startLeader + 4;
+                Console.WriteLine("11111111111111111");
+
                 byte[] leaderID = filedata[startLeader..endLeader];
                 byte[] leaderEpoch = filedata[endLeader..(endLeader + 4)];
+                Console.WriteLine("222222222222");
+
                 partitions.Add([0, 0, ..partitionIndex, ..leaderID, ..leaderEpoch, ..replicaNodes, ..ISRNodes, 1, 1, 1, 0]);
             }
         }
