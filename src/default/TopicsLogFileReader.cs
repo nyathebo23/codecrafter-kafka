@@ -47,7 +47,7 @@ class TopicsLogFileReader
             (_, nextIndex) = Utils.SignedVarint(filedata, nextIndex);
             byte valueType = filedata[nextIndex+1];
             Console.WriteLine($"recod  {recordLength} {valueType}");
-
+          
             if (valueType == 2)
             {
                 (int nameLength, nextIndex) = Utils.Varint(filedata, nextIndex + 3);    
@@ -67,7 +67,6 @@ class TopicsLogFileReader
             }
             recordsCount += 1;
             startIndex += recordLength;
-            if (recordsCount == 3) break;
         }
         byte[] topicUUIDDefault = new byte[16];
         Array.Fill<byte>(topicUUIDDefault, 0);
