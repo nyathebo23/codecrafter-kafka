@@ -34,7 +34,7 @@ class TopicsLogFileReader
             if (recordsCount == recordsLength)
             {
                 startIndex += offsetRecord + 4;
-                Console.WriteLine($"lehgts {filedata[startIndex-4]} {filedata[startIndex - 3]} {filedata[startIndex - 2]} {filedata[startIndex-1]}");
+                Console.WriteLine($"lehgts {filedata[startIndex]} {filedata[startIndex - 3]} {filedata[startIndex - 2]} {filedata[startIndex-1]}");
 
                 recordsLength = Utils.BytesToUInt32(filedata[(startIndex - 4)..startIndex]);
             }
