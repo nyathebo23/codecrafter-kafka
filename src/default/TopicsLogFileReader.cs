@@ -52,7 +52,7 @@ class TopicsLogFileReader
             {
                 (int nameLength, nextIndex) = Utils.Varint(filedata, nextIndex + 3);    
                 string name = Encoding.UTF8.GetString(filedata, nextIndex, nameLength - 1);
-                Console.WriteLine($"{recordLength} {valueType} {name}");
+                Console.WriteLine($"{recordLength} {recordsLength} {valueType} {name}");
 
                 int topicInd = topicsName.FindIndex(topicname => topicname.Item1 == name);
                 if (topicInd != -1)
@@ -67,7 +67,7 @@ class TopicsLogFileReader
             }
             recordsCount += 1;
             startIndex += recordLength;
-            if (recordsCount == 4 && recordsLength == 1) break;
+            if (recordsCount == 3) break;
         }
         byte[] topicUUIDDefault = new byte[16];
         Array.Fill<byte>(topicUUIDDefault, 0);
