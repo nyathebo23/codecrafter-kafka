@@ -30,6 +30,11 @@ class TopicsLogFileReader
         List<byte[]> topicsBuffer = [];
         while (startIndex < dataLength)
         {
+            if (recordsCount == recordsLength)
+            {
+                startIndex += offsetRecord + 4;
+                recordsLength = Utils.BytesToInt32(filedata[(startIndex - 4)..startIndex]);
+            }
             (int recordLength, int newIndex) = Utils.SignedVarint(filedata, startIndex);
             (_, int nextIndex) = Utils.SignedVarint(filedata, newIndex + 1);
             (_, nextIndex) = Utils.SignedVarint(filedata, nextIndex);
@@ -57,11 +62,7 @@ class TopicsLogFileReader
             }
             recordsCount += 1;
             startIndex += recordLength;
-            if (recordsCount == recordLength) {
-                startIndex += offsetRecord + 4;
-                recordsLength = Utils.BytesToInt32(filedata[(startIndex - 4)..startIndex]);
-                startIndex += recordLength;
-            }
+
         }
         byte[] topicUUIDDefault = new byte[16];
         Array.Fill<byte>(topicUUIDDefault, 0);
