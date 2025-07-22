@@ -101,6 +101,7 @@ class TopicsLogFileReader
         List<(string, byte[])> topicsName)
     {
         List<byte[]> topicsBuffer = [];
+        Console.WriteLine("5555555555");
 
         byte[] topicUUIDDefault = new byte[16];
         Array.Fill<byte>(topicUUIDDefault, 0);
@@ -111,7 +112,6 @@ class TopicsLogFileReader
             byte[] topicBuff;
             if (topicUUID.Length != 0)
             {
-                Console.WriteLine("444444444");
 
                 byte[] partitionArray = MakePartitionBuffer(topicUUID, partitionsOffset);
                 topicBuff = [0, 0, .. topicsName[i].Item2, .. topicUUID, 0, .. partitionArray];
