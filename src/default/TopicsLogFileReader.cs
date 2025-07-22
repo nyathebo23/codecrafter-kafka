@@ -57,6 +57,7 @@ class TopicsLogFileReader
             recordsCount += 1;
             startIndex += recordLength;
         }
+        Console.WriteLine($"{startIndex} {filedata.Length}");
         return FinaliseMakeTopicsBuffer(topicsUUID, topicsCount, partitionsOffset, topicsName);
     }
 
