@@ -67,7 +67,7 @@ class TopicsLogFileReader
             }
             recordsCount += 1;
             startIndex += recordLength;
-            if (recordsCount > 2 && recordsLength > 1) break;
+            if (recordsCount == 4 && recordsLength == 1) break;
         }
         byte[] topicUUIDDefault = new byte[16];
         Array.Fill<byte>(topicUUIDDefault, 0);
