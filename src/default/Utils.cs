@@ -69,9 +69,9 @@ class Utils
         uint num2 = num;
         while (num2 != 0)
         {
-            byte b = BitConverter.GetBytes(num2 & 127)[3];
-            Console.Write($"111111111 {b}");
-            Console.Write($"2222 {num2 & 127}");
+            byte b = BitConverter.GetBytes(num2 & 127)[0];
+            Console.WriteLine($"111111111 {b}");
+            Console.WriteLine($"2222 {num2 & 127}");
             numBytes.Add(b);
             num2 >>= 7;
         }
