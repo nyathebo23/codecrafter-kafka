@@ -36,6 +36,8 @@ class TopicsLogFileReader
                 recordsLength = Utils.BytesToInt32(filedata[(startIndex - 4)..startIndex]);
             }
             (int recordLength, int newIndex) = Utils.SignedVarint(filedata, startIndex);
+            Console.WriteLine($"aze{startIndex} {filedata.Length} {recordLength}");
+
             (_, int nextIndex) = Utils.SignedVarint(filedata, newIndex + 1);
             (_, nextIndex) = Utils.SignedVarint(filedata, nextIndex);
             (int keyLength, nextIndex) = Utils.SignedVarint(filedata, nextIndex);
