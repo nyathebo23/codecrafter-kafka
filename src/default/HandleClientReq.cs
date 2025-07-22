@@ -72,9 +72,8 @@ class HandleClientReq
             (int topicNameLength, int nextIndex) = Utils.Varint(requestData, startNameInd);
             topicNameLength -= 1;
             int endNameInd = nextIndex + topicNameLength;
-            byte[] topicNameBytes = requestData[startNameInd..endNameInd];
-            Console.WriteLine(Encoding.UTF8.GetString(topicNameBytes));
-            topicArray.Add((Encoding.UTF8.GetString(topicNameBytes), topicNameBytes));
+            Console.WriteLine(requestData[nextIndex..endNameInd]);
+            topicArray.Add((Encoding.UTF8.GetString(requestData[nextIndex..endNameInd]), requestData[startNameInd..endNameInd]));
             startNameInd = endNameInd + 1;
         }
         TopicsLogFileReader topicsLogFileReader = new(filepath, topicArray);  
