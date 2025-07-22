@@ -47,7 +47,6 @@ class TopicsLogFileReader
             }
             (_, nextIndex) = Utils.SignedVarint(filedata, nextIndex);
             byte valueType = filedata[nextIndex+1];
-            Console.WriteLine($"recod {recordsLength} {recordsCount} {recordLength} {valueType}");
           
             if (valueType == 2)
             {
