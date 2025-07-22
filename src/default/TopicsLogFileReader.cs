@@ -9,8 +9,10 @@ class TopicsLogFileReader
 {
     private readonly int offsetRecord = 57;
     private readonly byte[] filedata = [];
-    public TopicsLogFileReader(string filename)
+    private readonly List<(string, byte[])> topicsName;
+    public TopicsLogFileReader(string filename, List<(string, byte[])> topics)
     {
+        topicsName = topics;
         try
         {
             filedata = File.ReadAllBytes(filename);
@@ -19,7 +21,7 @@ class TopicsLogFileReader
 
         catch { }
     }
-    public byte[] MakeTopicsBuffer(List<(string, byte[])> topicsName)
+    public byte[] MakeTopicsBuffer()
     {
         int dataLength = filedata.Length;
         int startIndex = offsetRecord + 4;
@@ -58,7 +60,7 @@ class TopicsLogFileReader
             startIndex += recordLength;
         }
 
-        return FinaliseMakeTopicsBuffer(topicsUUID, topicsCount, partitionsOffset, topicsName);
+        return FinaliseMakeTopicsBuffer(topicsUUID, topicsCount, partitionsOffset);
     }
 
     private byte[] MakePartitionBuffer(byte[] topicUUID, List<int> partitionOffsets)
@@ -90,12 +92,10 @@ class TopicsLogFileReader
                 partitions.Add([0, 0, ..partitionIndex, ..leaderID, ..leaderEpoch, ..replicaNodes, ..ISRNodes, 1, 1, 1, 0]);
             }
         }
-        Console.WriteLine(partitions.Count);
         return ConcatByteArrays(partitions);
     }
 
-    private byte[] FinaliseMakeTopicsBuffer(byte[][] topicsUUID, int topicsCount, List<int> partitionsOffset, 
-        List<(string, byte[])> topicsName)
+    private byte[] FinaliseMakeTopicsBuffer(byte[][] topicsUUID, int topicsCount, List<int> partitionsOffset)
     {
         List<byte[]> topicsBuffer = [];
 
@@ -165,7 +165,7 @@ class TopicsLogFileReader
             Buffer.BlockCopy(arr, 0, result, offset, arr.Length);
             offset += arr.Length;
         }
-        Console.WriteLine(result.Length);
+        Console.WriteLine(result[0]);
         return result;
     }
 
