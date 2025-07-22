@@ -70,6 +70,7 @@ class Utils
         while (num2 != 0)
         {
             byte b = BitConverter.GetBytes(num2 & 127)[3];
+            Console.Write($"111111111 {b}");
             numBytes.Add(b);
             num2 >>= 7;
         }
