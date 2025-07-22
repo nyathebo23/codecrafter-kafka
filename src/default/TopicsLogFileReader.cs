@@ -68,6 +68,8 @@ class TopicsLogFileReader
         {
             int startUUID = offset + 4;
             int endUUID = startUUID + 16;
+            Console.WriteLine("3333333333333");
+
             byte[] topicUUIDP = filedata[startUUID..endUUID];
             if (CompareArray(topicUUID, topicUUIDP)) {
                 Console.WriteLine("00000000000000");
