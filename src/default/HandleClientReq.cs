@@ -76,7 +76,7 @@ class HandleClientReq
             topicArray.Add((Encoding.UTF8.GetString(requestData[nextIndex..endNameInd]), requestData[startNameInd..endNameInd]));
             startNameInd = endNameInd + 1;
         }
-        Console.WriteLine(nbBytes - startNameInd);
+        Console.WriteLine($"{nbBytes - startNameInd} {requestData[startNameInd]} {requestData[startNameInd+1]} {requestData[startNameInd+2]} {requestData[startNameInd+3]} {requestData[startNameInd+4]} {requestData[startNameInd+5]} ");
         TopicsLogFileReader topicsLogFileReader = new(filepath, topicArray);  
         byte[] topicsArrayBuffer = topicsLogFileReader.MakeTopicsBuffer();
         uint messageSize = 11 + (uint)topicsArrayBuffer.Length;

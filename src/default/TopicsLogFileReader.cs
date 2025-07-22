@@ -165,7 +165,6 @@ class TopicsLogFileReader
             Buffer.BlockCopy(arr, 0, result, offset, arr.Length);
             offset += arr.Length;
         }
-        Console.WriteLine(result[0]);
         return result;
     }
 
