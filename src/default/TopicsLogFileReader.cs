@@ -13,6 +13,7 @@ class TopicsLogFileReader
         try
         {
             filedata = File.ReadAllBytes(filename);
+            
         }
 
         catch { }
@@ -24,7 +25,8 @@ class TopicsLogFileReader
         int topicsCount = topicsName.Count;
         byte[][] topicsUUID = new byte[topicsCount][];
         List<int> partitionsOffset = [];
-        int recordsLength = Utils.BytesToInt32(filedata[offsetRecord..startIndex]) - 1;
+        int recordsLength = Utils.BytesToInt32(filedata[offsetRecord..startIndex]);
+        int recordsCount = 0;
         List<byte[]> topicsBuffer = [];
         while (startIndex < dataLength)
         {
@@ -53,7 +55,13 @@ class TopicsLogFileReader
             {
                 partitionsOffset.Add(nextIndex + 2);
             }
+            recordsCount += 1;
             startIndex += recordLength;
+            if (recordsCount == recordLength) {
+                startIndex += offsetRecord + 4;
+                recordsLength = Utils.BytesToInt32(filedata[(startIndex - 4)..startIndex]);
+                startIndex += recordLength;
+            }
         }
         byte[] topicUUIDDefault = new byte[16];
         Array.Fill<byte>(topicUUIDDefault, 0);
