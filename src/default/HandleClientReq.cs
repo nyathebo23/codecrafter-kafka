@@ -10,7 +10,7 @@ class HandleClientReq
     public static void HandleRequest(NetworkStream stream)
     {
         byte[] request = new byte[1024];
-        _ = stream.Read(request, 0, 1024);
+        int n = stream.Read(request, 0, 1024);
 
         Int16 apiKey = BitConverter.ToInt16([request[5], request[4]]);
         if (apiKey == 18)
@@ -19,7 +19,7 @@ class HandleClientReq
         }
         else if (apiKey == 75)
         {
-            HandleDescriptionTopicPartitionReq(stream, request);
+            HandleDescriptionTopicPartitionReq(stream, request, n);
         }
     }
 
@@ -49,7 +49,7 @@ class HandleClientReq
 
     }
 
-    public static void HandleDescriptionTopicPartitionReq(NetworkStream stream, byte[] requestData)
+    public static void HandleDescriptionTopicPartitionReq(NetworkStream stream, byte[] requestData, int nbBytes)
     {
         byte[] corrIDBytes = requestData[8..12];
         Int16 apiVersion = BitConverter.ToInt16([requestData[7], requestData[6]]);
@@ -76,6 +76,7 @@ class HandleClientReq
             topicArray.Add((Encoding.UTF8.GetString(requestData[nextIndex..endNameInd]), requestData[startNameInd..endNameInd]));
             startNameInd = endNameInd + 1;
         }
+        Console.WriteLine(nbBytes - startNameInd);
         TopicsLogFileReader topicsLogFileReader = new(filepath, topicArray);  
         byte[] topicsArrayBuffer = topicsLogFileReader.MakeTopicsBuffer();
         uint messageSize = 11 + (uint)topicsArrayBuffer.Length;
