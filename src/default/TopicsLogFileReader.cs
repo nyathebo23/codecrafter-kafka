@@ -28,7 +28,6 @@ class TopicsLogFileReader
         List<int> partitionsOffset = [];
         uint recordsLength = Utils.BytesToUInt32(filedata[offsetRecord..startIndex]);
         int recordsCount = 0;
-        List<byte[]> topicsBuffer = [];
         while (startIndex < dataLength)
         {
             if (recordsCount == recordsLength)
@@ -38,22 +37,12 @@ class TopicsLogFileReader
                 recordsLength = Utils.BytesToUInt32(filedata[(startIndex - 4)..startIndex]);
             }
             (int recordLength, startIndex) = Utils.SignedVarint(filedata, startIndex);
-            (_, int nextIndex) = Utils.SignedVarint(filedata, startIndex + 1);
-            (_, nextIndex) = Utils.SignedVarint(filedata, nextIndex);
-            (int keyLength, nextIndex) = Utils.SignedVarint(filedata, nextIndex);
-            if (keyLength > 0)
-            {
-                nextIndex += keyLength;
-            }
-            (_, nextIndex) = Utils.SignedVarint(filedata, nextIndex);
-            byte valueType = filedata[nextIndex+1];
-          
+            (byte valueType, int nextIndex) = StepForwardAfterValueTypeByte(startIndex);
             if (valueType == 2)
             {
-                (int nameLength, nextIndex) = Utils.Varint(filedata, nextIndex + 3);    
+                (int nameLength, nextIndex) = Utils.Varint(filedata, nextIndex);    
                 string name = Encoding.UTF8.GetString(filedata, nextIndex, nameLength - 1);
                 Console.WriteLine($"{recordLength} {recordsLength} {valueType} {name}");
-
                 int topicInd = topicsName.FindIndex(topicname => topicname.Item1 == name);
                 if (topicInd != -1)
                 {
@@ -68,30 +57,10 @@ class TopicsLogFileReader
             recordsCount += 1;
             startIndex += recordLength;
         }
-        byte[] topicUUIDDefault = new byte[16];
-        Array.Fill<byte>(topicUUIDDefault, 0);
-        byte[] errorCodeBytes = [3, 0];
-        for (int i = 0; i < topicsCount; i++)
-        {
-            byte[] topicUUID = topicsUUID[i];
-            byte[] topicBuff = [];
-            if (topicUUID.Length != 0)
-            {
-                byte[] partitionArray = MakePartitionBuffer(topicUUID, partitionsOffset);
-                topicBuff = [0, 0, .. topicsName[i].Item2, .. topicUUID, 0, ..partitionArray];
-            }
-            else
-            {
-                topicBuff = [..errorCodeBytes ,.. topicsName[i].Item2, .. topicUUIDDefault, 0];
-            }
-            topicBuff = [.. topicBuff, 0, 0, 13, 248, 0];
-            topicsBuffer.Add(topicBuff);
-        }
-
-        return ConcatByteArrays(topicsBuffer);
+        return FinaliseMakeTopicsBuffer(topicsUUID, topicsCount, partitionsOffset, topicsName);
     }
 
-    public byte[] MakePartitionBuffer(byte[] topicUUID, List<int> partitionOffsets)
+    private byte[] MakePartitionBuffer(byte[] topicUUID, List<int> partitionOffsets)
     {
         List<byte[]> partitions = [];
         foreach (int offset in partitionOffsets)
@@ -117,6 +86,48 @@ class TopicsLogFileReader
             }
         }
         return ConcatByteArrays(partitions);
+    }
+
+    private byte[] FinaliseMakeTopicsBuffer(byte[][] topicsUUID, int topicsCount, List<int> partitionsOffset, 
+        List<(string, byte[])> topicsName)
+    {
+        List<byte[]> topicsBuffer = [];
+
+        byte[] topicUUIDDefault = new byte[16];
+        Array.Fill<byte>(topicUUIDDefault, 0);
+        byte[] errorCodeBytes = [3, 0];
+        for (int i = 0; i < topicsCount; i++)
+        {
+            byte[] topicUUID = topicsUUID[i];
+            byte[] topicBuff;
+            if (topicUUID.Length != 0)
+            {
+                byte[] partitionArray = MakePartitionBuffer(topicUUID, partitionsOffset);
+                topicBuff = [0, 0, .. topicsName[i].Item2, .. topicUUID, 0, .. partitionArray];
+            }
+            else
+            {
+                topicBuff = [.. errorCodeBytes, .. topicsName[i].Item2, .. topicUUIDDefault, 0];
+            }
+            topicBuff = [.. topicBuff, 0, 0, 13, 248, 0];
+            topicsBuffer.Add(topicBuff);
+        }
+
+        return ConcatByteArrays(topicsBuffer);
+    }
+
+    private (byte valType, int nextIndex) StepForwardAfterValueTypeByte(int startIndex)
+    {
+        (_, int nextIndex) = Utils.SignedVarint(filedata, startIndex + 1);
+        (_, nextIndex) = Utils.SignedVarint(filedata, nextIndex);
+        (int keyLength, nextIndex) = Utils.SignedVarint(filedata, nextIndex);
+        if (keyLength > 0)
+        {
+            nextIndex += keyLength;
+        }
+        (_, nextIndex) = Utils.SignedVarint(filedata, nextIndex);
+        byte valueType = filedata[nextIndex + 1];
+        return (valueType, nextIndex + 3);
     }
 
     private static bool CompareArray(byte[] array1, byte[] array2)

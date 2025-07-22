@@ -78,6 +78,7 @@ class HandleClientReq
         TopicsLogFileReader topicsLogFileReader = new(filepath);  
         byte[] topicsArrayBuffer = topicsLogFileReader.MakeTopicsBuffer(topicArray);
         uint messageSize = 11 + (uint)topicsArrayBuffer.Length;
+        Console.WriteLine(messageSize);
         byte[] response = [.. Utils.UInt32ToBigEndianBytes(messageSize), .. corrIDBytes, 0, .. throttleTime, .. topicsArrayBuffer, 255, 0];
         stream.Write(response, 0, response.Length);
     }
