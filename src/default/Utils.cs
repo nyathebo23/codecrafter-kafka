@@ -27,8 +27,13 @@ class Utils
     {
         Array.Reverse(bytes);
         return BitConverter.ToInt32(bytes);
-    }    
+    }
 
+    public static uint BytesToUInt32(byte[] bytes)
+    {
+        Array.Reverse(bytes);
+        return BitConverter.ToUInt32(bytes);
+    }
     public static (int varint, int newIndex) Varint(byte[] bytes, int index)
     {
         int num = bytes[index];

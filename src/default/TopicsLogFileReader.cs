@@ -26,7 +26,7 @@ class TopicsLogFileReader
         int topicsCount = topicsName.Count;
         byte[][] topicsUUID = new byte[topicsCount][];
         List<int> partitionsOffset = [];
-        int recordsLength = Utils.BytesToInt32(filedata[offsetRecord..startIndex]);
+        uint recordsLength = Utils.BytesToUInt32(filedata[offsetRecord..startIndex]);
         int recordsCount = 0;
         List<byte[]> topicsBuffer = [];
         while (startIndex < dataLength)
@@ -34,7 +34,7 @@ class TopicsLogFileReader
             if (recordsCount == recordsLength)
             {
                 startIndex += offsetRecord + 4;
-                recordsLength = Utils.BytesToInt32(filedata[(startIndex - 4)..startIndex]);
+                recordsLength = Utils.BytesToUInt32(filedata[(startIndex - 4)..startIndex]);
             }
             (int recordLength, int newIndex) = Utils.SignedVarint(filedata, startIndex);
             (_, int nextIndex) = Utils.SignedVarint(filedata, newIndex + 1);
@@ -46,7 +46,7 @@ class TopicsLogFileReader
             }
             (_, nextIndex) = Utils.SignedVarint(filedata, nextIndex);
             byte valueType = filedata[nextIndex+1];
-            Console.WriteLine($"recod  {recordLength} {valueType}");
+            Console.WriteLine($"recod {recordsLength} {recordLength} {valueType}");
           
             if (valueType == 2)
             {
