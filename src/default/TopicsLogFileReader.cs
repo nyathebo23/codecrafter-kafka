@@ -34,8 +34,7 @@ class TopicsLogFileReader
             if (recordsCount == recordsLength)
             {
                 startIndex += offsetRecord + 4;
-                Console.WriteLine($"lehgts {filedata[startIndex]} {filedata[startIndex - 3]} {filedata[startIndex - 2]} {filedata[startIndex-1]}");
-
+                recordsCount = 0;   
                 recordsLength = Utils.BytesToUInt32(filedata[(startIndex - 4)..startIndex]);
             }
             (int recordLength, int newIndex) = Utils.SignedVarint(filedata, startIndex);
@@ -68,7 +67,7 @@ class TopicsLogFileReader
                 partitionsOffset.Add(nextIndex + 2);
             }
             recordsCount += 1;
-            startIndex += recordLength;
+            startIndex += recordLength + 1;
             if (recordsCount == 3) break;
         }
         byte[] topicUUIDDefault = new byte[16];
