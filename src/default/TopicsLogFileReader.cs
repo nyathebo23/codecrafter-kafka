@@ -64,6 +64,8 @@ class TopicsLogFileReader
     private byte[] MakePartitionBuffer(byte[] topicUUID, List<int> partitionOffsets)
     {
         List<byte[]> partitions = [];
+        Console.WriteLine("6666666666666");
+
         foreach (int offset in partitionOffsets)
         {
             int startUUID = offset + 4;
