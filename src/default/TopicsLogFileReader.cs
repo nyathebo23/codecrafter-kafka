@@ -37,8 +37,8 @@ class TopicsLogFileReader
                 recordsCount = 0;   
                 recordsLength = Utils.BytesToUInt32(filedata[(startIndex - 4)..startIndex]);
             }
-            (int recordLength, int newIndex) = Utils.SignedVarint(filedata, startIndex);
-            (_, int nextIndex) = Utils.SignedVarint(filedata, newIndex + 1);
+            (int recordLength, startIndex) = Utils.SignedVarint(filedata, startIndex);
+            (_, int nextIndex) = Utils.SignedVarint(filedata, startIndex + 1);
             (_, nextIndex) = Utils.SignedVarint(filedata, nextIndex);
             (int keyLength, nextIndex) = Utils.SignedVarint(filedata, nextIndex);
             if (keyLength > 0)
@@ -67,7 +67,7 @@ class TopicsLogFileReader
                 partitionsOffset.Add(nextIndex + 2);
             }
             recordsCount += 1;
-            startIndex += recordLength + 1;
+            startIndex += recordLength;
             if (recordsCount == 3) break;
         }
         byte[] topicUUIDDefault = new byte[16];
