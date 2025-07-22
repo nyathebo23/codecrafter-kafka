@@ -1,0 +1,142 @@
+﻿
+using System.Collections.Concurrent;
+using System.Text;
+
+namespace Kafka.ProcessReqData;
+
+class TopicsLogFileReader
+{
+    private readonly int offsetRecord = 57;
+    private readonly byte[] filedata = [];
+    public TopicsLogFileReader(string filename)
+    {
+        try
+        {
+            filedata = File.ReadAllBytes(filename);
+        }
+
+        catch { }
+    }
+    public byte[] MakeTopicsBuffer(List<(string, byte[])> topicsName)
+    {
+        int dataLength = filedata.Length;
+        int startIndex = offsetRecord + 4;
+        int topicsCount = topicsName.Count;
+        byte[][] topicsUUID = new byte[topicsCount][];
+        List<int> partitionsOffset = [];
+        int recordsLength = Utils.BytesToInt32(filedata[offsetRecord..startIndex]) - 1;
+        List<byte[]> topicsBuffer = [];
+        while (startIndex < dataLength)
+        {
+            (int recordLength, int newIndex) = Utils.SignedVarint(filedata, startIndex);
+            (_, int nextIndex) = Utils.SignedVarint(filedata, newIndex + 1);
+            (_, nextIndex) = Utils.SignedVarint(filedata, nextIndex);
+            (int keyLength, nextIndex) = Utils.SignedVarint(filedata, nextIndex);
+            if (keyLength > 0)
+            {
+                nextIndex += keyLength;
+            }
+            (_, nextIndex) = Utils.SignedVarint(filedata, nextIndex);
+            byte valueType = filedata[nextIndex];
+            if (valueType == 2)
+            {
+                (int nameLength, nextIndex) = Utils.Varint(filedata, nextIndex + 2);    
+                string name = Encoding.UTF8.GetString(filedata, nextIndex, nameLength - 1);
+                int topicInd = topicsName.FindIndex(topicname => topicname.Item1 == name);
+                if (topicInd != -1)
+                {
+                    int startIndUUID = nextIndex + nameLength - 1;
+                    topicsUUID[topicInd] = filedata[startIndUUID..(startIndUUID + 16)];
+                }
+            }
+            else if (valueType == 3)
+            {
+                partitionsOffset.Add(nextIndex + 2);
+            }
+            startIndex += recordLength;
+        }
+        byte[] topicUUIDDefault = new byte[16];
+        Array.Fill<byte>(topicUUIDDefault, 0);
+        byte[] errorCodeBytes = [3, 0];
+        for (int i = 0; i < topicsCount; i++)
+        {
+            byte[] topicUUID = topicsUUID[i];
+            byte[] topicBuff = [];
+            if (topicUUID.Length != 0)
+            {
+                byte[] partitionArray = MakePartitionBuffer(topicUUID, partitionsOffset);
+                topicBuff = [0, 0, .. topicsName[i].Item2, .. topicUUID, 0, ..partitionArray];
+            }
+            else
+            {
+                topicBuff = [..errorCodeBytes ,.. topicsName[i].Item2, .. topicUUIDDefault, 0];
+            }
+            topicBuff = [.. topicBuff, 0, 0, 13, 248, 0];
+            topicsBuffer.Add(topicBuff);
+        }
+
+        return ConcatByteArrays(topicsBuffer);
+    }
+
+    public byte[] MakePartitionBuffer(byte[] topicUUID, List<int> partitionOffsets)
+    {
+        List<byte[]> partitions = [];
+        foreach (int offset in partitionOffsets)
+        {
+            int startUUID = offset + 4;
+            int endUUID = startUUID + 16;
+            byte[] topicUUIDP = filedata[startUUID..endUUID];
+            if (CompareArray(topicUUID, topicUUIDP)) {
+                byte[] partitionIndex = filedata[offset..startUUID];
+                (int lengthReplicasArray, _) = Utils.Varint(filedata, endUUID);
+                lengthReplicasArray -= 1;
+                int endReplicaArray = endUUID + 1 + lengthReplicasArray * 4;
+                byte[] replicaNodes = filedata[endUUID..endReplicaArray];
+                (int lengthISRNodes, _) = Utils.Varint(filedata, endReplicaArray);
+                lengthISRNodes -= 1;    
+                int endISRNodes = endReplicaArray + 1 + lengthISRNodes * 4;
+                byte[] ISRNodes = filedata[endReplicaArray..endISRNodes];   
+                int startLeader = endISRNodes + 2;
+                int endLeader = startLeader + 4;
+                byte[] leaderID = filedata[startLeader..endLeader];
+                byte[] leaderEpoch = filedata[endLeader..(endLeader + 4)];
+                partitions.Add([0, 0, ..partitionIndex, ..leaderID, ..leaderEpoch, ..replicaNodes, ..ISRNodes, 1, 1, 1, 0]);
+            }
+        }
+        return ConcatByteArrays(partitions);
+    }
+
+    private static bool CompareArray(byte[] array1, byte[] array2)
+    {
+        for (int i = 0; i < array1.Length; i++)
+        {
+            if (array1[i] != array2[i]) return false;
+        }
+        return true;
+    }
+
+    private static byte[] ConcatByteArrays(List<byte[]> list)
+    {
+        int totalLength = 0;
+        byte[] listLenBytes = Utils.EncodeVarint((uint)list.Count + 1);
+        int listBLen = listLenBytes.Length;
+        foreach (var arr in list)
+        {
+            totalLength += arr.Length;
+        }
+
+        byte[] result = new byte[totalLength + listBLen];
+        Buffer.BlockCopy(result, 0, result, 0, listBLen);
+
+        int offset = listBLen;
+        foreach (var arr in list)
+        {
+            Buffer.BlockCopy(arr, 0, result, offset, arr.Length);
+            offset += arr.Length;
+        }
+
+        return result;
+    }
+
+
+}
