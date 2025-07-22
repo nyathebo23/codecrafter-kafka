@@ -101,7 +101,7 @@ class TopicsLogFileReader
 
         byte[] topicUUIDDefault = new byte[16];
         Array.Fill<byte>(topicUUIDDefault, 0);
-        byte[] errorCodeBytes = [3, 0];
+        byte[] errorCodeBytes = [0, 3];
         for (int i = 0; i < topicsCount; i++)
         {
             byte[] topicUUID = topicsUUID[i];
