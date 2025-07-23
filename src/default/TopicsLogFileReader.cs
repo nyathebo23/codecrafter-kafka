@@ -53,7 +53,7 @@ class TopicsLogFileReader
             }
             else if (valueType == 3)
             {
-                partitionsOffset.Add(nextIndex + 2);
+                partitionsOffset.Add(nextIndex);
             }
             recordsCount += 1;
             startIndex += recordLength;
