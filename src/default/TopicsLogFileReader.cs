@@ -112,7 +112,7 @@ class TopicsLogFileReader
             {
                 topicBuff = [.. errorCodeBytes, .. topicsName[i].Item2, .. topicUUIDDefault, 0];
             }
-            topicBuff = [.. topicBuff, 0, 0, 13, 248, 0];
+            topicBuff = [.. topicBuff, 0];
             topicsBuffer.Add(topicBuff);
         }
 
