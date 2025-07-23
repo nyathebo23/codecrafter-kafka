@@ -110,9 +110,9 @@ class TopicsLogFileReader
             }
             else
             {
-                topicBuff = [.. errorCodeBytes, .. topicsName[i].Item2, .. topicUUIDDefault, 0];
+                topicBuff = [.. errorCodeBytes, .. topicsName[i].Item2, .. topicUUIDDefault, 0, 1];
             }
-            topicBuff = [.. topicBuff, 0];
+            topicBuff = [.. topicBuff, 0, 0, 13, 248, 0];
             topicsBuffer.Add(topicBuff);
         }
 
