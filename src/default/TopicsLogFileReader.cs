@@ -42,6 +42,8 @@ class TopicsLogFileReader
             {
                 (int nameLength, nextIndex) = Utils.Varint(filedata, nextIndex);    
                 string name = Encoding.UTF8.GetString(filedata, nextIndex, nameLength - 1);
+                Console
+                    .WriteLine(name);
                 int topicInd = topicsName.FindIndex(topicname => topicname.Item1 == name);
                 if (topicInd != -1)
                 {
@@ -71,6 +73,7 @@ class TopicsLogFileReader
 
             byte[] topicUUIDP = filedata[startUUID..endUUID];
             if (CompareArray(topicUUID, topicUUIDP)) {
+                Console.WriteLine("111111111");
                 byte[] partitionIndex = filedata[offset..startUUID];
                 (int lengthReplicasArray, _) = Utils.Varint(filedata, endUUID);
                 lengthReplicasArray -= 1;
@@ -105,6 +108,7 @@ class TopicsLogFileReader
             byte[] topicBuff;
             if (topicUUID is not null)
             {
+                Console.WriteLine("000000000");
                 byte[] partitionArray = MakePartitionBuffer(topicUUID, partitionsOffset);
                 topicBuff = [0, 0, .. topicsName[i].Item2, .. topicUUID, 0, .. partitionArray];
             }
