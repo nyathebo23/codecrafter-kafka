@@ -112,13 +112,16 @@ class HandleClientReq
             stream.Write(resp, 0, resp.Length);
         }
         byte[] topicUUID = requestData[nextInd..(nextInd + 16)];
-        byte[] partitions = [2, 0, 0, 0, 0, 0, 100, 0];
+        byte[] filedata = File.ReadAllBytes(filepath);
+        UInt16 errorCode = filedata.Length == 0 ? (ushort)0 : (ushort)100;
         byte[] blank24 = new byte[24];
         Array.Fill<byte>(blank24, 0);
         byte[] blank4 = [0, 0, 0, 0];
+        byte[] partitions = [2, .. blank4, .. Utils.UInt16ToBigEndianBytes(errorCode), 0, .. blank24, 1, .. blank4, 0];
+
         uint messageSize = 72;
         byte[] msgSizeBytes = Utils.UInt32ToBigEndianBytes(messageSize);
-        byte[] response = [.. msgSizeBytes, .. corrIDBytes, 0, .. throttleTime, .. errCodeBytes, .. sessionID, 2, ..topicUUID, ..partitions, ..blank24, 1, ..blank4, 0, 0, 0];
+        byte[] response = [.. msgSizeBytes, .. corrIDBytes, 0, .. throttleTime, .. errCodeBytes, .. sessionID, 2, ..topicUUID, ..partitions, 0, 0];
         stream.Write(response, 0, response.Length);
 
     }

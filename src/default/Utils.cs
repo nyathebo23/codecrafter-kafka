@@ -16,6 +16,12 @@ class Utils
         return bytes;
     }
 
+    public static byte[] UInt16ToBigEndianBytes(UInt16 value)
+    {
+        byte[] bytes = BitConverter.GetBytes(value);
+        Array.Reverse(bytes);
+        return bytes;
+    }
     public static byte[] UInt32ToBigEndianBytes(uint value)
     {
         byte[] bytes = BitConverter.GetBytes(value);
