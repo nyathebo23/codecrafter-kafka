@@ -225,9 +225,9 @@ class TopicsLogFileReader
         Array.Fill<byte>(blank24, 0);
         byte[] blank4 = [0, 0, 0, 0];
         if (isTopicIDExist) {
-            Console.WriteLine($"{records.Count} {(records.Count > 0 ? records[0].Length : 0)}");
+            //Console.WriteLine($"{records.Count} {(records.Count > 0 ? records[0].Length : 0)}");
             byte[] recordArrayBytes = ConcatByteArrays(records);
-            return  [2, .. partitionID, 0, 0, .. blank24, 1, .. blank4, .. recordArrayBytes, 0];
+            return  [2, .. partitionID, 0, 0, .. blank24, 1, .. blank4, .. recordArrayBytes, 0, 0];
         }
         else
         {
