@@ -228,7 +228,7 @@ class TopicsLogFileReader
             byte[] recordArrayBytes = ConcatByteArrays(records);
             Console.WriteLine($"{recordArrayBytes[0]} {recordArrayBytes[1]} {recordArrayBytes[2]} {recordArrayBytes[3]} {recordArrayBytes[4]} {recordArrayBytes[5]}");
 
-            return [2, .. partitionID, 0, 0, .. blank24, 1, .. blank4, .. recordArrayBytes, 0];
+            return [2, .. partitionID, 0, 0, .. blank24, 1, .. blank4, 0, .. recordArrayBytes[1..], 0];
         }
         else
         {
