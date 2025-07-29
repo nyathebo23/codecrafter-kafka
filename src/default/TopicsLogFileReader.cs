@@ -180,6 +180,10 @@ class TopicsLogFileReader
         int recordsCount = 0;
         bool isTopicIDExist = false;
         bool partitionMatchFound = false;
+        int partitionInd = Utils.BytesToInt32(partitionID);
+        string topicName = GetTopicName(partitionID);
+        string filepath = $"/tmp/kraft-combined-logs/{topicName}-{partitionInd}/00000000000000000000.log";
+        byte[] filePartitionData = File.ReadAllBytes(filepath); 
         while (startIndex < dataLength)
         {
             Console.WriteLine($"recordCount {recordsCount} startbatch {startBatchIndex}");
@@ -187,22 +191,22 @@ class TopicsLogFileReader
             {
                 if (partitionMatchFound)
                 {
-                    records.Add(filedata[startBatchIndex..startIndex]);
+                    records.Add(filePartitionData[startBatchIndex..startIndex]);
                     Console.WriteLine($"{startBatchIndex} {recordsCount} {records[0][5]} {records[0][6]} {records[0][7]}");
                 }
                 startBatchIndex = startIndex;
                 startIndex += offsetRecord + 4;
                 recordsCount = 0;
-                recordsLength = Utils.BytesToUInt32(filedata[(startIndex - 4)..startIndex]);
+                recordsLength = Utils.BytesToUInt32(filePartitionData[(startIndex - 4)..startIndex]);
                 partitionMatchFound = false;
             }
-            (int recordLength, int startRecordIndex) = Utils.SignedVarint(filedata, startIndex);
+            (int recordLength, int startRecordIndex) = Utils.SignedVarint(filePartitionData, startIndex);
             (byte valueType, int nextIndex) = StepForwardAfterValueTypeByte(startRecordIndex);
             if (valueType == 2)
             {
-                (int nameLength, nextIndex) = Utils.Varint(filedata, nextIndex);
+                (int nameLength, nextIndex) = Utils.Varint(filePartitionData, nextIndex);
                 int startIndUUID = nextIndex + nameLength - 1;
-                if (CompareArray(topicUUID, filedata[startIndUUID..(startIndUUID + 16)]))
+                if (CompareArray(topicUUID, filePartitionData[startIndUUID..(startIndUUID + 16)]))
                 {
                     isTopicIDExist = true;
                 }
@@ -210,8 +214,8 @@ class TopicsLogFileReader
             else if (valueType == 3)
             {
                 int startTopicUUID = nextIndex + 4;
-                byte[] topicID = filedata[startTopicUUID..(startTopicUUID + 16)];
-                byte[] partitionIndex = filedata[nextIndex..startTopicUUID];
+                byte[] topicID = filePartitionData[startTopicUUID..(startTopicUUID + 16)];
+                byte[] partitionIndex = filePartitionData[nextIndex..startTopicUUID];
                 if (CompareArray(topicID, topicUUID)) {
                     if (CompareArray(partitionIndex, partitionID))
                         partitionMatchFound = true;
@@ -223,8 +227,7 @@ class TopicsLogFileReader
         }
 
         if (partitionMatchFound)
-            records.Add(filedata[startBatchIndex..startIndex]);
-
+            records.Add(filePartitionData[startBatchIndex..startIndex]);
         byte[] blank24 = new byte[24];
         Array.Fill<byte>(blank24, 0);
         byte[] blank4 = [0, 0, 0, 0];
@@ -237,4 +240,38 @@ class TopicsLogFileReader
             return [2, .. blank4, 0, 100, .. blank24, 1, .. blank4, 0, 0];
         }
     }
+
+    private string GetTopicName(byte[] topicUUID)
+    {
+        int dataLength = filedata.Length;
+        int startIndex = offsetRecord + 4;
+        uint recordsLength = Utils.BytesToUInt32(filedata[offsetRecord..startIndex]);
+        int recordsCount = 0;
+        while (startIndex < dataLength)
+        {
+            if (recordsCount == recordsLength)
+            {
+                startIndex += offsetRecord + 4;
+                recordsCount = 0;
+                recordsLength = Utils.BytesToUInt32(filedata[(startIndex - 4)..startIndex]);
+            }
+            (int recordLength, startIndex) = Utils.SignedVarint(filedata, startIndex);
+            (byte valueType, int nextIndex) = StepForwardAfterValueTypeByte(startIndex);
+            if (valueType == 2)
+            {
+                (int nameLength, nextIndex) = Utils.Varint(filedata, nextIndex);
+                nameLength -= 1;
+                int startIndUUID = nextIndex + nameLength;
+                if (CompareArray(topicUUID, filedata[startIndUUID..(startIndUUID + 16)]))
+                {
+                    string name = Encoding.UTF8.GetString(filedata, nextIndex, nameLength);
+                    return name;
+                }
+            }
+            recordsCount += 1;
+            startIndex += recordLength;
+        }
+        return "";
+    }
+
 }
