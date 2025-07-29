@@ -207,6 +207,7 @@ class TopicsLogFileReader
                     if (CompareArray(partitionIndex, partitionID))
                            records.Add(filedata[startIndex..(startRecordIndex + recordLength)]);
                     isTopicIDExist = true;
+                    Console.WriteLine(recordLength);
                 }
             }
             recordsCount += 1;
