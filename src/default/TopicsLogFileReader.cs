@@ -193,7 +193,7 @@ class TopicsLogFileReader
 
         while (startIndex < dataLength)
         {
-            Console.WriteLine($"recordCount {recordsCount} startbatch {startBatchIndex}");
+            Console.WriteLine($"recordCount {recordsCount} startbatch {startBatchIndex} {dataLength}");
             Console.WriteLine($"{startBatchIndex} {topicName}-{partitionInd}");
             if (recordsCount == recordsLength)
             {
