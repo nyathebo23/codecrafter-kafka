@@ -73,7 +73,6 @@ class TopicsLogFileReader
 
             byte[] topicUUIDP = filedata[startUUID..endUUID];
             if (CompareArray(topicUUID, topicUUIDP)) {
-                Console.WriteLine("111111111");
                 byte[] partitionIndex = filedata[offset..startUUID];
                 (int lengthReplicasArray, _) = Utils.Varint(filedata, endUUID);
                 lengthReplicasArray -= 1;
@@ -108,7 +107,6 @@ class TopicsLogFileReader
             byte[] topicBuff;
             if (topicUUID is not null)
             {
-                Console.WriteLine("000000000");
                 byte[] partitionArray = MakePartitionBuffer(topicUUID, partitionsOffset);
                 topicBuff = [0, 0, .. topicsName[i].Item2, .. topicUUID, 0, .. partitionArray];
             }

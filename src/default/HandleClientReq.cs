@@ -7,6 +7,7 @@ namespace Kafka.ProcessReqData;
 class HandleClientReq
 {
     private static readonly string filepath = "/tmp/kraft-combined-logs/__cluster_metadata-0/00000000000000000000.log";
+    private static readonly byte[] unsupportedErrorBytes = Utils.Int16ToBigEndianBytes(35);
     public static void HandleRequest(NetworkStream stream)
     {
         byte[] request = new byte[1024];
@@ -21,6 +22,10 @@ class HandleClientReq
         {
             HandleDescriptionTopicPartitionReq(stream, request);
         }
+        else if (apiKey == 1)
+        {
+
+        }
     }
 
     public static void HandleAPIVersionReq(NetworkStream stream, byte[] requestData)
@@ -30,21 +35,22 @@ class HandleClientReq
         Int16 apiVersion = BitConverter.ToInt16([requestData[7], requestData[6]]);
         if (apiVersion > 4 || apiVersion < 0)
         {
-            byte[] resp = [0, 0, 0, 6, .. corrIDBytes, .. Utils.Int16ToBigEndianBytes(35)];
+            byte[] resp = [0, 0, 0, 6, .. corrIDBytes, .. unsupportedErrorBytes];
             stream.Write(resp, 0, resp.Length);
             return;
         }
         
         byte[] errCodeBytes = [0, 0];
-        byte[] apiVersionArrayLen = [3];
+        byte[] apiVersionArrayLen = [4];
 
         byte[] apiVersionDescBytes = [.. Utils.Int16ToBigEndianBytes(18), 0, 0, .. Utils.Int16ToBigEndianBytes(4)];
         byte[] DTPAPIDescBytes = [.. Utils.Int16ToBigEndianBytes(75), 0, 0, .. Utils.Int16ToBigEndianBytes(1)];
+        byte[] fetchAPIBytes = [..Utils.Int16ToBigEndianBytes(1), 0, 0, ..Utils.Int16ToBigEndianBytes(16)];
         uint msgSize =  (uint)(corrIDBytes.Length + errCodeBytes.Length) + 20 ;
 
         byte[] msgSizeBytes = Utils.UInt32ToBigEndianBytes(msgSize);
         byte[] response = [.. msgSizeBytes, .. corrIDBytes, .. errCodeBytes, ..apiVersionArrayLen, 
-            ..apiVersionDescBytes, 0, ..DTPAPIDescBytes, 0, 0, 0, 0, 0, 0];
+            ..apiVersionDescBytes, 0, ..DTPAPIDescBytes, 0, ..fetchAPIBytes, 0, 0, 0, 0, 0, 0];
         stream.Write(response, 0, response.Length);
 
     }
@@ -55,7 +61,7 @@ class HandleClientReq
         Int16 apiVersion = BitConverter.ToInt16([requestData[7], requestData[6]]);
         if (apiVersion != 0)
         {
-            byte[] resp = [0, 0, 0, 6, .. corrIDBytes, .. Utils.Int16ToBigEndianBytes(35)];
+            byte[] resp = [0, 0, 0, 6, .. corrIDBytes, .. unsupportedErrorBytes];
             stream.Write(resp, 0, resp.Length);
             return;
         }
@@ -83,4 +89,19 @@ class HandleClientReq
         byte[] response = [.. Utils.UInt32ToBigEndianBytes(messageSize), .. corrIDBytes, 0, .. throttleTime, .. topicsArrayBuffer, 255, 0];
         stream.Write(response, 0, response.Length);
     }
+
+    public static void HandleFetchRequest(NetworkStream stream, byte[] requestData)
+    {
+        byte[] corrIDBytes = requestData[8..12];
+        Int16 apiVersion = BitConverter.ToInt16([requestData[7], requestData[6]]);
+        if (apiVersion > 16 || apiVersion < 0)
+        {
+            byte[] resp = [0, 0, 0, 6, .. corrIDBytes, .. unsupportedErrorBytes];
+            stream.Write(resp, 0, resp.Length);
+            return;
+        }
+
+        
+    }
+
 }
