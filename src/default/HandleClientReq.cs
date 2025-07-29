@@ -111,18 +111,20 @@ class HandleClientReq
             byte[] resp = [.. Utils.UInt32ToBigEndianBytes(17), .. corrIDBytes, 0, .. throttleTime, .. errCodeBytes, .. sessionID, 1, 0];
             stream.Write(resp, 0, resp.Length);
         }
-        byte[] topicUUID = requestData[nextInd..(nextInd + 16)];
-        byte[] filedata = File.ReadAllBytes(filepath);
-        Console.WriteLine(filedata.Length);
-        UInt16 errorCode = filedata.Length == 0 ? (ushort)0 : (ushort)0;
-        byte[] blank24 = new byte[24];
-        Array.Fill<byte>(blank24, 0);
-        byte[] blank4 = [0, 0, 0, 0];
-        byte[] partitions = [2, .. blank4, .. Utils.UInt16ToBigEndianBytes(errorCode), .. blank24, 1, .. blank4, 0];
+        int endTopicUUID = nextInd + 16;
+        byte[] topicUUID = requestData[nextInd..endTopicUUID];
+        (int partitionsCount, int partitionStartInd) = Utils.Varint(requestData, endTopicUUID);
+        if (partitionsCount == 1) {
+            Console.WriteLine("No partitions");
+            return;
+        }
+        byte[] partitionID = requestData[partitionStartInd..(partitionStartInd + 4)];
+        TopicsLogFileReader topicsLogFileReader = new(filepath, []);
 
-        uint messageSize = 72;
+        byte[] partitionsBytes = topicsLogFileReader.MakeFetchResponsePartition(partitionID, topicUUID);
+        uint messageSize = 34 + (uint)partitionsBytes.Length;
         byte[] msgSizeBytes = Utils.UInt32ToBigEndianBytes(messageSize);
-        byte[] response = [.. msgSizeBytes, .. corrIDBytes, 0, .. throttleTime, .. errCodeBytes, .. sessionID, 2, ..topicUUID, ..partitions, 0, 0];
+        byte[] response = [.. msgSizeBytes, .. corrIDBytes, 0, .. throttleTime, .. errCodeBytes, .. sessionID, 2, ..topicUUID, .. partitionsBytes, 0, 0];
         stream.Write(response, 0, response.Length);
 
     }

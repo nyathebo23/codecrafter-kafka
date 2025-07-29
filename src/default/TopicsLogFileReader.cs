@@ -1,4 +1,5 @@
 ﻿
+using System.Collections.Concurrent;
 using System.Text;
 
 namespace Kafka.ProcessReqData;
@@ -17,7 +18,9 @@ class TopicsLogFileReader
             
         }
 
-        catch { }
+        catch (Exception e) { 
+            Console.Error.WriteLine(e.Message);
+        }
     }
     public byte[] MakeTopicsBuffer()
     {
@@ -167,5 +170,58 @@ class TopicsLogFileReader
         return result;
     }
 
+    public byte[] MakeFetchResponsePartition(byte[] partitionID, byte[] topicUUID)
+    {
+        int dataLength = filedata.Length;
+        int startIndex = offsetRecord + 4;
+   
+        uint recordsLength = Utils.BytesToUInt32(filedata[offsetRecord..startIndex]);
+        List<byte[]> records = [];
+        int recordsCount = 0;
+        bool isTopicIDExist = false;
+        while (startIndex < dataLength)
+        {
+            if (recordsCount == recordsLength)
+            {
+                startIndex += offsetRecord + 4;
+                recordsCount = 0;
+                recordsLength = Utils.BytesToUInt32(filedata[(startIndex - 4)..startIndex]);
+            }
+            (int recordLength, int startRecordIndex) = Utils.SignedVarint(filedata, startIndex);
+            (byte valueType, int nextIndex) = StepForwardAfterValueTypeByte(startRecordIndex);
+            if (valueType == 2)
+            {
+                (int nameLength, nextIndex) = Utils.Varint(filedata, nextIndex);
+                int startIndUUID = nextIndex + nameLength - 1;
+                if (CompareArray(topicUUID, filedata[startIndUUID..(startIndUUID + 16)]))
+                {
+                    isTopicIDExist = true;
+                }
+            }
+            else if (valueType == 3)
+            {
+                int startTopicUUID = nextIndex + 4;
+                byte[] topicID = filedata[startTopicUUID..(startTopicUUID + 16)];
+                byte[] partitionIndex = filedata[nextIndex..startTopicUUID];
+                if (CompareArray(topicID, topicUUID)) {
+                    if (CompareArray(partitionIndex, partitionID))
+                           records.Add(filedata[startIndex..(startRecordIndex + recordLength)]);
+                    isTopicIDExist = true;
+                }
+            }
+            recordsCount += 1;
+            startIndex = startRecordIndex + recordLength;
+        }
+        byte[] blank24 = new byte[24];
+        Array.Fill<byte>(blank24, 0);
+        byte[] blank4 = [0, 0, 0, 0];
+        if (isTopicIDExist) {
+            return  [2, .. partitionID, 0, 0, .. blank24, 1, .. blank4, .. ConcatByteArrays(records), 0];
+        }
+        else
+        {
+            return [1, .. blank4, 0, 100, .. blank24, 1, .. blank4, 0];
 
+        }
+    }
 }
