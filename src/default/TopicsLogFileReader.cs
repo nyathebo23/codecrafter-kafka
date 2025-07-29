@@ -174,18 +174,23 @@ class TopicsLogFileReader
     {
         int dataLength = filedata.Length;
         int startIndex = offsetRecord + 4;
-   
+        int startBatchIndex = 0;
         uint recordsLength = Utils.BytesToUInt32(filedata[offsetRecord..startIndex]);
         List<byte[]> records = [];
         int recordsCount = 0;
         bool isTopicIDExist = false;
+        bool partitionMatchFound = false;
         while (startIndex < dataLength)
         {
             if (recordsCount == recordsLength)
             {
+                if (partitionMatchFound)
+                    records.Add(filedata[startBatchIndex..startIndex]);
+                startBatchIndex = startIndex;
                 startIndex += offsetRecord + 4;
                 recordsCount = 0;
                 recordsLength = Utils.BytesToUInt32(filedata[(startIndex - 4)..startIndex]);
+                partitionMatchFound = false;
             }
             (int recordLength, int startRecordIndex) = Utils.SignedVarint(filedata, startIndex);
             (byte valueType, int nextIndex) = StepForwardAfterValueTypeByte(startRecordIndex);
@@ -205,7 +210,7 @@ class TopicsLogFileReader
                 byte[] partitionIndex = filedata[nextIndex..startTopicUUID];
                 if (CompareArray(topicID, topicUUID)) {
                     if (CompareArray(partitionIndex, partitionID))
-                           records.Add(filedata[startIndex..(startRecordIndex + recordLength)]);
+                        partitionMatchFound = true;
                     isTopicIDExist = true;
                     Console.WriteLine(recordLength);
                 }
@@ -213,6 +218,10 @@ class TopicsLogFileReader
             recordsCount += 1;
             startIndex = startRecordIndex + recordLength;
         }
+
+        if (partitionMatchFound)
+            records.Add(filedata[startBatchIndex..startIndex]);
+
         byte[] blank24 = new byte[24];
         Array.Fill<byte>(blank24, 0);
         byte[] blank4 = [0, 0, 0, 0];
