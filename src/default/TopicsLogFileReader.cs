@@ -174,16 +174,22 @@ class TopicsLogFileReader
     {
         int startIndex = offsetRecord + 4;
         int startBatchIndex = 0;
-        List<byte[]> records = [];
-        int recordsCount = 0;
-        bool isTopicIDExist = false;
+
         bool partitionMatchFound = false;
         int partitionInd = Utils.BytesToInt32(partitionID);
-        string topicName = GetTopicName(partitionID);
+        string topicName = GetTopicName(topicUUID);
+        byte[] blank24 = new byte[24];
+        Array.Fill<byte>(blank24, 0);
+        byte[] blank4 = [0, 0, 0, 0];
+        if (topicName.Length == 0)
+            return [2, .. blank4, 0, 100, .. blank24, 1, .. blank4, 0, 0];
+
         string filepath = $"/tmp/kraft-combined-logs/{topicName}-{partitionInd}/00000000000000000000.log";
         byte[] filePartitionData = File.ReadAllBytes(filepath);
         uint recordsLength = Utils.BytesToUInt32(filePartitionData[offsetRecord..startIndex]);
         int dataLength = filePartitionData.Length;
+        List<byte[]> records = [];
+        int recordsCount = 0;
 
         while (startIndex < dataLength)
         {
@@ -203,24 +209,13 @@ class TopicsLogFileReader
             }
             (int recordLength, int startRecordIndex) = Utils.SignedVarint(filePartitionData, startIndex);
             (byte valueType, int nextIndex) = StepForwardAfterValueTypeByte(startRecordIndex);
-            if (valueType == 2)
-            {
-                (int nameLength, nextIndex) = Utils.Varint(filePartitionData, nextIndex);
-                int startIndUUID = nextIndex + nameLength - 1;
-                if (CompareArray(topicUUID, filePartitionData[startIndUUID..(startIndUUID + 16)]))
-                {
-                    isTopicIDExist = true;
-                }
-            }
-            else if (valueType == 3)
+            if (valueType == 3)
             {
                 int startTopicUUID = nextIndex + 4;
                 byte[] topicID = filePartitionData[startTopicUUID..(startTopicUUID + 16)];
                 byte[] partitionIndex = filePartitionData[nextIndex..startTopicUUID];
-                if (CompareArray(topicID, topicUUID)) {
-                    if (CompareArray(partitionIndex, partitionID))
-                        partitionMatchFound = true;
-                    isTopicIDExist = true;
+                if (CompareArray(topicID, topicUUID) && CompareArray(partitionIndex, partitionID)) {
+                    partitionMatchFound = true;
                 }
             }
             recordsCount += 1;
@@ -229,17 +224,10 @@ class TopicsLogFileReader
 
         if (partitionMatchFound)
             records.Add(filePartitionData[startBatchIndex..startIndex]);
-        byte[] blank24 = new byte[24];
-        Array.Fill<byte>(blank24, 0);
-        byte[] blank4 = [0, 0, 0, 0];
-        if (isTopicIDExist) {
-            byte[] recordArrayBytes = ConcatByteArrays(records);
-            return [2, .. partitionID, 0, 0, .. blank24, 1, .. blank4, ..recordArrayBytes, 0];
-        }
-        else
-        {
-            return [2, .. blank4, 0, 100, .. blank24, 1, .. blank4, 0, 0];
-        }
+
+        byte[] recordArrayBytes = ConcatByteArrays(records);
+        return [2, .. partitionID, 0, 0, .. blank24, 1, .. blank4, .. recordArrayBytes, 0];
+
     }
 
     private string GetTopicName(byte[] topicUUID)
