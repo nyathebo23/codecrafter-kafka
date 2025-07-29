@@ -187,7 +187,7 @@ class TopicsLogFileReader
                 if (partitionMatchFound)
                 {
                     records.Add(filedata[startBatchIndex..startIndex]);
-                    Console.WriteLine($"{records[0][0]} {records[0][1]} {records[0][2]} {records[0][3]} {records[0][4]} {records[0][5]}");
+                    Console.WriteLine($"{records[0][7]} {records[0][6]} {records[0][2]} {records[0][3]} {records[0][4]} {records[0][5]}");
                 }
                 startBatchIndex = startIndex;
                 startIndex += offsetRecord + 4;
