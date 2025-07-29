@@ -122,9 +122,9 @@ class HandleClientReq
         TopicsLogFileReader topicsLogFileReader = new(filepath, []);
 
         byte[] partitionsBytes = topicsLogFileReader.MakeFetchResponsePartition(partitionID, topicUUID);
-        uint messageSize = 34 + (uint)partitionsBytes.Length;
+        uint messageSize = 33 + (uint)partitionsBytes.Length;
         byte[] msgSizeBytes = Utils.UInt32ToBigEndianBytes(messageSize);
-        byte[] response = [.. msgSizeBytes, .. corrIDBytes, 0, .. throttleTime, .. errCodeBytes, .. sessionID, 2, ..topicUUID, .. partitionsBytes, 0, 0];
+        byte[] response = [.. msgSizeBytes, .. corrIDBytes, 0, .. throttleTime, .. errCodeBytes, .. sessionID, 2, ..topicUUID, .. partitionsBytes, 0];
         stream.Write(response, 0, response.Length);
 
     }
