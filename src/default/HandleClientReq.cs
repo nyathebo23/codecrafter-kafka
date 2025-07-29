@@ -46,7 +46,7 @@ class HandleClientReq
         byte[] apiVersionDescBytes = [.. Utils.Int16ToBigEndianBytes(18), 0, 0, .. Utils.Int16ToBigEndianBytes(4)];
         byte[] DTPAPIDescBytes = [.. Utils.Int16ToBigEndianBytes(75), 0, 0, .. Utils.Int16ToBigEndianBytes(1)];
         byte[] fetchAPIBytes = [..Utils.Int16ToBigEndianBytes(1), 0, 0, ..Utils.Int16ToBigEndianBytes(16)];
-        uint msgSize = 32;
+        uint msgSize = 33;
 
         byte[] msgSizeBytes = Utils.UInt32ToBigEndianBytes(msgSize);
         byte[] response = [.. msgSizeBytes, .. corrIDBytes, .. errCodeBytes, ..apiVersionArrayLen, 
