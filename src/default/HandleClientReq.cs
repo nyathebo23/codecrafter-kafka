@@ -116,9 +116,9 @@ class HandleClientReq
         byte[] blank24 = new byte[24];
         Array.Fill<byte>(blank24, 0);
         byte[] blank4 = [0, 0, 0, 0];
-        uint messageSize = 71;
+        uint messageSize = 72;
         byte[] msgSizeBytes = Utils.UInt32ToBigEndianBytes(messageSize);
-        byte[] response = [.. msgSizeBytes, .. corrIDBytes, 0, .. throttleTime, .. errCodeBytes, .. sessionID, 2, ..topicUUID, ..partitions, ..blank24, 1, ..blank4, 0, 0];
+        byte[] response = [.. msgSizeBytes, .. corrIDBytes, 0, .. throttleTime, .. errCodeBytes, .. sessionID, 2, ..topicUUID, ..partitions, ..blank24, 1, ..blank4, 0, 0, 0];
         stream.Write(response, 0, response.Length);
 
     }
