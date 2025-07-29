@@ -172,10 +172,10 @@ class TopicsLogFileReader
 
     public byte[] MakeFetchResponsePartition(byte[] partitionID, byte[] topicUUID)
     {
-        int startIndex = offsetRecord + 4;
-        int startBatchIndex = 0;
+        //int startIndex = offsetRecord + 4;
+        //int startBatchIndex = 0;
 
-        bool partitionMatchFound = false;
+        //bool partitionMatchFound = false;
         int partitionInd = Utils.BytesToInt32(partitionID);
         string topicName = GetTopicName(topicUUID);
         byte[] blank24 = new byte[24];
@@ -186,47 +186,46 @@ class TopicsLogFileReader
 
         string filepath = $"/tmp/kraft-combined-logs/{topicName}-{partitionInd}/00000000000000000000.log";
         byte[] filePartitionData = File.ReadAllBytes(filepath);
-        uint recordsLength = Utils.BytesToUInt32(filePartitionData[offsetRecord..startIndex]);
-        int dataLength = filePartitionData.Length;
+        //uint recordsLength = Utils.BytesToUInt32(filePartitionData[offsetRecord..startIndex]);
+        //int dataLength = filePartitionData.Length;
         List<byte[]> records = [];
-        int recordsCount = 0;
+        //int recordsCount = 0;
 
-        while (startIndex < dataLength)
-        {
-            Console.WriteLine($"recordCount {recordsCount} startbatch {startBatchIndex} {dataLength}");
-            Console.WriteLine($"{startBatchIndex} {topicName}-{partitionInd}");
-            if (recordsCount == recordsLength)
-            {
-                if (partitionMatchFound)
-                {
-                    records.Add(filePartitionData[startBatchIndex..startIndex]);
-                    Console.WriteLine($"{startBatchIndex} {topicName}-{partitionInd} {recordsCount} {records[0][5]} {records[0][6]} {records[0][7]}");
-                }
-                startBatchIndex = startIndex;
-                startIndex += offsetRecord + 4;
-                recordsCount = 0;
-                recordsLength = Utils.BytesToUInt32(filePartitionData[(startIndex - 4)..startIndex]);
-                partitionMatchFound = false;
-            }
-            (int recordLength, int startRecordIndex) = Utils.SignedVarint(filePartitionData, startIndex);
-            (byte valueType, int nextIndex) = StepForwardAfterValueTypeByte(startRecordIndex);
-            if (valueType == 3)
-            {
-                int startTopicUUID = nextIndex + 4;
-                byte[] topicID = filePartitionData[startTopicUUID..(startTopicUUID + 16)];
-                byte[] partitionIndex = filePartitionData[nextIndex..startTopicUUID];
-                if (CompareArray(topicID, topicUUID)) {
-                    if (CompareArray(partitionIndex, partitionID))
-                        partitionMatchFound = true;
-                    Console.WriteLine("aezzzzzzzzzzz");
-                }
-            }
-            recordsCount += 1;
-            startIndex = startRecordIndex + recordLength;
-        }
+        //while (startIndex < dataLength)
+        //{
+        //    Console.WriteLine($"recordCount {recordsCount} startbatch {startBatchIndex} {dataLength}");
+        //    Console.WriteLine($"{startBatchIndex} {topicName}-{partitionInd}");
+        //    if (recordsCount == recordsLength)
+        //    {
+        //        if (partitionMatchFound)
+        //        {
+        //            records.Add(filePartitionData[startBatchIndex..startIndex]);
+        //            Console.WriteLine($"{startBatchIndex} {topicName}-{partitionInd} {recordsCount} {records[0][5]} {records[0][6]} {records[0][7]}");
+        //        }
+        //        startBatchIndex = startIndex;
+        //        startIndex += offsetRecord + 4;
+        //        recordsCount = 0;
+        //        recordsLength = Utils.BytesToUInt32(filePartitionData[(startIndex - 4)..startIndex]);
+        //        partitionMatchFound = false;
+        //    }
+        //    (int recordLength, int startRecordIndex) = Utils.SignedVarint(filePartitionData, startIndex);
+        //    (byte valueType, int nextIndex) = StepForwardAfterValueTypeByte(startRecordIndex);
+        //    if (valueType == 3)
+        //    {
+        //        int startTopicUUID = nextIndex + 4;
+        //        byte[] topicID = filePartitionData[startTopicUUID..(startTopicUUID + 16)];
+        //        byte[] partitionIndex = filePartitionData[nextIndex..startTopicUUID];
+        //        if (CompareArray(topicID, topicUUID)) {
+        //            if (CompareArray(partitionIndex, partitionID))
+        //                partitionMatchFound = true;
+        //            Console.WriteLine("aezzzzzzzzzzz");
+        //        }
+        //    }
+        //    recordsCount += 1;
+        //    startIndex = startRecordIndex + recordLength;
+        //}
 
-        if (partitionMatchFound)
-            records.Add(filePartitionData[startBatchIndex..startIndex]);
+        records.Add(filePartitionData);
 
         byte[] recordArrayBytes = ConcatByteArrays(records);
         return [2, .. partitionID, 0, 0, .. blank24, 1, .. blank4, .. recordArrayBytes, 0];
