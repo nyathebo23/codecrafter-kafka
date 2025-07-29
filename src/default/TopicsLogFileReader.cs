@@ -182,6 +182,7 @@ class TopicsLogFileReader
         bool partitionMatchFound = false;
         while (startIndex < dataLength)
         {
+            Console.WriteLine($"recordCount {recordsCount} startbatch {startBatchIndex}");
             if (recordsCount == recordsLength)
             {
                 if (partitionMatchFound)
@@ -190,7 +191,6 @@ class TopicsLogFileReader
                     Console.WriteLine($"{records[0][7]} {records[0][6]} {records[0][2]} {records[0][3]} {records[0][4]} {records[0][5]}");
                 }
                 startBatchIndex = startIndex;
-                Console.WriteLine(startBatchIndex);
                 startIndex += offsetRecord + 4;
                 recordsCount = 0;
                 recordsLength = Utils.BytesToUInt32(filedata[(startIndex - 4)..startIndex]);
