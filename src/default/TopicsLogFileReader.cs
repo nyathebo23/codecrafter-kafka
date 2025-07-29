@@ -216,7 +216,8 @@ class TopicsLogFileReader
         Array.Fill<byte>(blank24, 0);
         byte[] blank4 = [0, 0, 0, 0];
         if (isTopicIDExist) {
-            return  [2, .. partitionID, 0, 0, .. blank24, 1, .. blank4, .. ConcatByteArrays(records), 0];
+            byte[] recordArrayBytes = records.Count == 0 ? [0] : ConcatByteArrays(records);
+            return  [2, .. partitionID, 0, 0, .. blank24, 1, .. blank4, ..recordArrayBytes, 0];
         }
         else
         {
