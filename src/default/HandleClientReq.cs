@@ -24,7 +24,7 @@ class HandleClientReq
         }
         else if (apiKey == 1)
         {
-
+            HandleFetchRequest(stream, request);
         }
     }
 
@@ -100,8 +100,14 @@ class HandleClientReq
             stream.Write(resp, 0, resp.Length);
             return;
         }
+        byte[] errCodeBytes = [0, 0];
+        byte[] throttleTime = [0, 0, 0, 0];
+        byte[] sessionID = [0, 0, 0, 0];
+        uint messageSize = 16;
+        byte[] msgSizeBytes = Utils.UInt32ToBigEndianBytes(messageSize);
 
-        
+        byte[] response = [.. msgSizeBytes, .. corrIDBytes, 0, .. throttleTime, .. errCodeBytes, .. sessionID, 0];
+        stream.Write(response, 0, response.Length);
     }
 
 }
