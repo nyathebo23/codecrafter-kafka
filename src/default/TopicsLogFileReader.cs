@@ -185,7 +185,10 @@ class TopicsLogFileReader
             if (recordsCount == recordsLength)
             {
                 if (partitionMatchFound)
+                {
                     records.Add(filedata[startBatchIndex..startIndex]);
+                    Console.WriteLine($"{records[0][0]} {records[0][1]} {records[0][2]} {records[0][3]} {records[0][4]} {records[0][5]}");
+                }
                 startBatchIndex = startIndex;
                 startIndex += offsetRecord + 4;
                 recordsCount = 0;
@@ -228,7 +231,7 @@ class TopicsLogFileReader
             byte[] recordArrayBytes = ConcatByteArrays(records);
             Console.WriteLine($"{recordArrayBytes[0]} {recordArrayBytes[1]} {recordArrayBytes[2]} {recordArrayBytes[3]} {recordArrayBytes[4]} {recordArrayBytes[5]}");
 
-            return [2, .. partitionID, 0, 0, .. blank24, 1, .. blank4, 1, ..recordArrayBytes[1..], 0];
+            return [2, .. partitionID, 0, 0, .. blank24, 1, .. blank4, ..recordArrayBytes[1..], 0];
         }
         else
         {
