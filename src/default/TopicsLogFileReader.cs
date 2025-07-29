@@ -223,7 +223,7 @@ class TopicsLogFileReader
         }
         else
         {
-            return [2, .. blank4, 0, 100, .. blank24, 1, .. blank4, 0];
+            return [2, .. blank4, 0, 100, .. blank24, 1, .. blank4, 0, 0];
 
         }
     }
