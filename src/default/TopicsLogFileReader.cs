@@ -215,8 +215,10 @@ class TopicsLogFileReader
                 int startTopicUUID = nextIndex + 4;
                 byte[] topicID = filePartitionData[startTopicUUID..(startTopicUUID + 16)];
                 byte[] partitionIndex = filePartitionData[nextIndex..startTopicUUID];
-                if (CompareArray(topicID, topicUUID) && CompareArray(partitionIndex, partitionID)) {
-                    partitionMatchFound = true;
+                if (CompareArray(topicID, topicUUID)) {
+                    if (CompareArray(partitionIndex, partitionID))
+                        partitionMatchFound = true;
+                    Console.WriteLine("aezzzzzzzzzzz");
                 }
             }
             recordsCount += 1;
