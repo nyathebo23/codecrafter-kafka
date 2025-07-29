@@ -190,6 +190,7 @@ class TopicsLogFileReader
                     Console.WriteLine($"{records[0][7]} {records[0][6]} {records[0][2]} {records[0][3]} {records[0][4]} {records[0][5]}");
                 }
                 startBatchIndex = startIndex;
+                Console.WriteLine(startBatchIndex);
                 startIndex += offsetRecord + 4;
                 recordsCount = 0;
                 recordsLength = Utils.BytesToUInt32(filedata[(startIndex - 4)..startIndex]);
@@ -229,8 +230,6 @@ class TopicsLogFileReader
         byte[] blank4 = [0, 0, 0, 0];
         if (isTopicIDExist) {
             byte[] recordArrayBytes = ConcatByteArrays(records);
-            Console.WriteLine($"{recordArrayBytes[0]} {recordArrayBytes[1]} {recordArrayBytes[2]} {recordArrayBytes[3]} {recordArrayBytes[4]} {recordArrayBytes[5]}");
-
             return [2, .. partitionID, 0, 0, .. blank24, 1, .. blank4, ..recordArrayBytes, 0];
         }
         else
