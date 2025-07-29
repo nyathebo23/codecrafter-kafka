@@ -100,14 +100,24 @@ class HandleClientReq
             stream.Write(resp, 0, resp.Length);
             return;
         }
+        UInt16 clientIDLen = BitConverter.ToUInt16([requestData[13], requestData[12]]);
+        (int topicsArrayLength, int nextInd) = Utils.Varint(requestData, 36 + clientIDLen);
+        topicsArrayLength -= 1;
         byte[] errCodeBytes = [0, 0];
         byte[] throttleTime = [0, 0, 0, 0];
-        byte[] sessionID = [0, 0, 0, 0];
-        uint messageSize = 17;
+        byte[] sessionID = requestData[(clientIDLen + 28) .. (clientIDLen + 32)];
+        if (topicsArrayLength == 0)
+        {
+            byte[] resp = [.. Utils.UInt32ToBigEndianBytes(17), .. corrIDBytes, 0, .. throttleTime, .. errCodeBytes, .. sessionID, 1, 0];
+            stream.Write(resp, 0, resp.Length);
+        }
+        byte[] topicUUID = requestData[nextInd..(nextInd + 16)];
+        byte[] partitions = [2, 0, 0, 0, 0, 0, 100];
+        uint messageSize = 40;
         byte[] msgSizeBytes = Utils.UInt32ToBigEndianBytes(messageSize);
-
-        byte[] response = [.. msgSizeBytes, .. corrIDBytes, 0, .. throttleTime, .. errCodeBytes, .. sessionID, 1, 0];
+        byte[] response = [.. msgSizeBytes, .. corrIDBytes, 0, .. throttleTime, .. errCodeBytes, .. sessionID, 2, ..topicUUID, ..partitions, 0];
         stream.Write(response, 0, response.Length);
+
     }
 
 }
