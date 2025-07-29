@@ -103,10 +103,10 @@ class HandleClientReq
         byte[] errCodeBytes = [0, 0];
         byte[] throttleTime = [0, 0, 0, 0];
         byte[] sessionID = [0, 0, 0, 0];
-        uint messageSize = 15;
+        uint messageSize = 17;
         byte[] msgSizeBytes = Utils.UInt32ToBigEndianBytes(messageSize);
 
-        byte[] response = [.. msgSizeBytes, .. corrIDBytes, .. throttleTime, .. errCodeBytes, .. sessionID, 0];
+        byte[] response = [.. msgSizeBytes, .. corrIDBytes, 0, .. throttleTime, .. errCodeBytes, .. sessionID, 1, 0];
         stream.Write(response, 0, response.Length);
     }
 
