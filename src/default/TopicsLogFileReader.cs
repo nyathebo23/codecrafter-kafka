@@ -172,10 +172,8 @@ class TopicsLogFileReader
 
     public byte[] MakeFetchResponsePartition(byte[] partitionID, byte[] topicUUID)
     {
-        int dataLength = filedata.Length;
         int startIndex = offsetRecord + 4;
         int startBatchIndex = 0;
-        uint recordsLength = Utils.BytesToUInt32(filedata[offsetRecord..startIndex]);
         List<byte[]> records = [];
         int recordsCount = 0;
         bool isTopicIDExist = false;
@@ -183,7 +181,10 @@ class TopicsLogFileReader
         int partitionInd = Utils.BytesToInt32(partitionID);
         string topicName = GetTopicName(partitionID);
         string filepath = $"/tmp/kraft-combined-logs/{topicName}-{partitionInd}/00000000000000000000.log";
-        byte[] filePartitionData = File.ReadAllBytes(filepath); 
+        byte[] filePartitionData = File.ReadAllBytes(filepath);
+        uint recordsLength = Utils.BytesToUInt32(filePartitionData[offsetRecord..startIndex]);
+        int dataLength = filePartitionData.Length;
+
         while (startIndex < dataLength)
         {
             Console.WriteLine($"recordCount {recordsCount} startbatch {startBatchIndex}");
