@@ -187,10 +187,11 @@ class TopicsLogFileReader
         byte[] filePartitionData = File.ReadAllBytes(filepath);
         uint recordsLength = Utils.BytesToUInt32(filePartitionData[offsetRecord..startIndex]);
         int dataLength = filePartitionData.Length;
-        List<byte[]> records = [];
+        //List<byte[]> records = [];
         int recordsCount = 0;
         //bool partitionMatchFound = false;
         Console.WriteLine(filepath);
+        int recordBatchesCount = 0;
         while (startIndex < dataLength)
         {
             (int recordLength, int startRecordIndex) = Utils.SignedVarint(filePartitionData, startIndex);
@@ -210,9 +211,9 @@ class TopicsLogFileReader
             startIndex = startRecordIndex + recordLength;
             if (recordsCount == recordsLength)
             {
-                records.Add(filePartitionData[startBatchIndex..startIndex]);
+                //records.Add(filePartitionData[startBatchIndex..startIndex]);
                 Console.WriteLine($"{startBatchIndex} {startIndex} {filePartitionData.Length}");
-
+                recordBatchesCount++;
                 if (startIndex >= dataLength) break;
                 startBatchIndex = startIndex;
                 startIndex += offsetRecord + 4;
@@ -222,8 +223,8 @@ class TopicsLogFileReader
         }
         
 
-        byte[] recordArrayBytes = ConcatByteArrays(records);
-        return [2, .. partitionID, 0, 0, .. blank24, 1, .. blank4, 3, .. recordArrayBytes[1..], 0];
+        //byte[] recordArrayBytes = ConcatByteArrays(records);
+        return [2, .. partitionID, 0, 0, .. blank24, 1, .. blank4, (byte)(recordBatchesCount+1), ..filePartitionData, 0];
 
     }
 
