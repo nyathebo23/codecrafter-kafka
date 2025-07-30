@@ -211,7 +211,7 @@ class TopicsLogFileReader
             if (recordsCount == recordsLength)
             {
                 records.Add(filePartitionData[startBatchIndex..startIndex]);
-
+                break;
                 Console.WriteLine($"{startBatchIndex} {startIndex} {filePartitionData.Length}");
 
                 if (startIndex >= dataLength) break;
