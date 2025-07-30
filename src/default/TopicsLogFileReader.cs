@@ -221,9 +221,10 @@ class TopicsLogFileReader
                 recordsLength = Utils.BytesToUInt32(filePartitionData[(startIndex - 4)..startIndex]);
             }
         }
+        
 
         byte[] recordArrayBytes = ConcatByteArrays(records);
-        return [2, .. partitionID, 0, 0, .. blank24, 1, .. blank4, ..recordArrayBytes, 0];
+        return [2, .. partitionID, 0, 0, .. blank24, 1, .. blank4, 3, .. recordArrayBytes[1..], 0];
 
     }
 
