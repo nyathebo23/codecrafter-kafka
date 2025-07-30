@@ -219,7 +219,6 @@ class TopicsLogFileReader
             }
         }
 
-        records.Add(filePartitionData[]);
 
         byte[] recordArrayBytes = ConcatByteArrays(records);
         return [2, .. partitionID, 0, 0, .. blank24, 1, .. blank4, .. recordArrayBytes, 0];
