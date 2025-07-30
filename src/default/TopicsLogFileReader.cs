@@ -190,7 +190,7 @@ class TopicsLogFileReader
         int dataLength = filePartitionData.Length;
         List<byte[]> records = [];
         int recordsCount = 0;
-
+        Console.WriteLine(filepath);
         while (startIndex < dataLength)
         {
             (int recordLength, int startRecordIndex) = Utils.SignedVarint(filePartitionData, startIndex);
