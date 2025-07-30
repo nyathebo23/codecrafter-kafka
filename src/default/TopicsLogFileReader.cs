@@ -222,7 +222,7 @@ class TopicsLogFileReader
         }
 
         byte[] recordArrayBytes = ConcatByteArrays(records);
-        return [2, .. partitionID, 0, 0, .. blank24, 1, .. blank4, .. filePartitionData, 0];
+        return [2, .. partitionID, 0, 0, .. blank24, 1, .. blank4, 3, .. filePartitionData, 0];
 
     }
 
