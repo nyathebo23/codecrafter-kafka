@@ -211,7 +211,6 @@ class TopicsLogFileReader
             if (recordsCount == recordsLength)
             {
                 records.Add(filePartitionData[startBatchIndex..startIndex]);
-                break;
                 Console.WriteLine($"{startBatchIndex} {startIndex} {filePartitionData.Length}");
 
                 if (startIndex >= dataLength) break;
@@ -224,7 +223,7 @@ class TopicsLogFileReader
         
 
         byte[] recordArrayBytes = ConcatByteArrays(records);
-        return [2, .. partitionID, 0, 0, .. blank24, 1, .. blank4, 2, .. recordArrayBytes[1..], 0];
+        return [2, .. partitionID, 0, 0, .. blank24, 1, .. blank4, 3, .. recordArrayBytes[1..], 0];
 
     }
 
