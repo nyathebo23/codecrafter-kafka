@@ -175,7 +175,6 @@ class TopicsLogFileReader
         int startIndex = offsetRecord + 4;
         int startBatchIndex = 0;
 
-        //bool partitionMatchFound = false;
         int partitionInd = Utils.BytesToInt32(partitionID);
         string topicName = GetTopicName(topicUUID);
         byte[] blank24 = new byte[24];
@@ -190,27 +189,29 @@ class TopicsLogFileReader
         int dataLength = filePartitionData.Length;
         List<byte[]> records = [];
         int recordsCount = 0;
+        bool partitionMatchFound = false;
         Console.WriteLine(filepath);
         while (startIndex < dataLength)
         {
             (int recordLength, int startRecordIndex) = Utils.SignedVarint(filePartitionData, startIndex);
-            //    (byte valueType, int nextIndex) = StepForwardAfterValueTypeByte(startRecordIndex);
-            //    if (valueType == 3)
-            //    {
-            //        int startTopicUUID = nextIndex + 4;
-            //        byte[] topicID = filePartitionData[startTopicUUID..(startTopicUUID + 16)];
-            //        byte[] partitionIndex = filePartitionData[nextIndex..startTopicUUID];
-            //        if (CompareArray(topicID, topicUUID)) {
-            //            if (CompareArray(partitionIndex, partitionID))
-            //                partitionMatchFound = true;
-            //            Console.WriteLine("aezzzzzzzzzzz");
-            //        }
-            //    }
+            (byte valueType, int nextIndex) = StepForwardAfterValueTypeByte(startRecordIndex);
+            if (valueType == 3)
+            {
+                int startTopicUUID = nextIndex + 4;
+                byte[] topicID = filePartitionData[startTopicUUID..(startTopicUUID + 16)];
+                byte[] partitionIndex = filePartitionData[nextIndex..startTopicUUID];
+                if (CompareArray(topicID, topicUUID))
+                {
+                    if (CompareArray(partitionIndex, partitionID))
+                        partitionMatchFound = true;
+                }
+            }
             recordsCount += 1;
             startIndex = startRecordIndex + recordLength;
             if (recordsCount == recordsLength)
             {
-                records.Add(filePartitionData[startBatchIndex..startIndex]);
+                if (partitionMatchFound)
+                    records.Add(filePartitionData[startBatchIndex..startIndex]);
                 Console.WriteLine($"{startBatchIndex} {startIndex}");
 
                 if (startIndex >= dataLength) break;
