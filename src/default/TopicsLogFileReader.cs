@@ -176,13 +176,14 @@ class TopicsLogFileReader
         int startBatchIndex = 0;
 
         int partitionInd = Utils.BytesToInt32(partitionID);
-        string topicName = GetTopicName(topicUUID);
+        List<string> topicsName = GetTopicName(topicUUID);
         byte[] blank24 = new byte[24];
         Array.Fill<byte>(blank24, 0);
         byte[] blank4 = [0, 0, 0, 0];
-        if (topicName.Length == 0)
-            return [2, .. blank4, 0, 100, .. blank24, 1, .. blank4, 0, 0];
-
+        if (topicsName.Count == 0)
+            return [2, .. blank4, 0, 100, .. blank24, 1, .. blank4, 1, 0];
+        Console.WriteLine($"{(topicsName.Count == 2 ? topicsName[1] : "")} {topicsName[0]} ");
+        string topicName = topicsName[0];
         string filepath = $"/tmp/kraft-combined-logs/{topicName}-{partitionInd}/00000000000000000000.log";
         byte[] filePartitionData = File.ReadAllBytes(filepath);
         uint recordsLength = Utils.BytesToUInt32(filePartitionData[offsetRecord..startIndex]);
@@ -226,12 +227,13 @@ class TopicsLogFileReader
 
     }
 
-    private string GetTopicName(byte[] topicUUID)
+    private List<string> GetTopicName(byte[] topicUUID)
     {
         int dataLength = filedata.Length;
         int startIndex = offsetRecord + 4;
         uint recordsLength = Utils.BytesToUInt32(filedata[offsetRecord..startIndex]);
         int recordsCount = 0;
+        List<string> topicsName = [];
         while (startIndex < dataLength)
         {
             if (recordsCount == recordsLength)
@@ -250,13 +252,13 @@ class TopicsLogFileReader
                 if (CompareArray(topicUUID, filedata[startIndUUID..(startIndUUID + 16)]))
                 {
                     string name = Encoding.UTF8.GetString(filedata, nextIndex, nameLength);
-                    return name;
+                    topicsName.Add(name);
                 }
             }
             recordsCount += 1;
             startIndex += recordLength;
         }
-        return "";
+        return topicsName;
     }
 
 }
