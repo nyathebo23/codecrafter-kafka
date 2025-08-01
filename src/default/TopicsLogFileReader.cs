@@ -172,9 +172,7 @@ class TopicsLogFileReader
 
     public byte[] MakeFetchResponsePartition(byte[] partitionID, byte[] topicUUID)
     {
-        int startIndex = offsetRecord + 4;
-        int startBatchIndex = 0;
-
+ 
         int partitionInd = Utils.BytesToInt32(partitionID);
         string topicName = GetTopicName(topicUUID);
         byte[] blank24 = new byte[24];
@@ -185,43 +183,8 @@ class TopicsLogFileReader
 
         string filepath = $"/tmp/kraft-combined-logs/{topicName}-{partitionInd}/00000000000000000000.log";
         byte[] filePartitionData = File.ReadAllBytes(filepath);
-        uint recordsLength = Utils.BytesToUInt32(filePartitionData[offsetRecord..startIndex]);
         int dataLength = filePartitionData.Length;
-        //List<byte[]> records = [];
-        int recordsCount = 0;
-        //bool partitionMatchFound = false;
-        Console.WriteLine(filepath);
-        int recordBatchesCount = 0;
-        while (startIndex < dataLength)
-        {
-            (int recordLength, int startRecordIndex) = Utils.SignedVarint(filePartitionData, startIndex);
-            //(byte valueType, int nextIndex) = StepForwardAfterValueTypeByte(startRecordIndex);
-            //if (valueType == 3)
-            //{
-            //    int startTopicUUID = nextIndex + 4;
-            //    byte[] topicID = filePartitionData[startTopicUUID..(startTopicUUID + 16)];
-            //    byte[] partitionIndex = filePartitionData[nextIndex..startTopicUUID];
-            //    if (CompareArray(topicID, topicUUID))
-            //    {
-            //        if (CompareArray(partitionIndex, partitionID))
-            //            partitionMatchFound = true;
-            //    }
-            //}
-            recordsCount += 1;
-            startIndex = startRecordIndex + recordLength;
-            if (recordsCount == recordsLength)
-            {
-                //records.Add(filePartitionData[startBatchIndex..startIndex]);
-                Console.WriteLine($"{startBatchIndex} {startIndex} {recordsLength} {filePartitionData.Length}");
-                recordBatchesCount++;
-                if (startIndex >= dataLength) break;
-                startBatchIndex = startIndex;
-                startIndex += offsetRecord + 4;
-                recordsCount = 0;
-                recordsLength = Utils.BytesToUInt32(filePartitionData[(startIndex - 4)..startIndex]);
-            }
-        }
-        //byte[] recordArrayBytes = ConcatByteArrays(records);
+        
         return [2, .. partitionID, 0, 0, .. blank24, 1, .. blank4, ..Utils.EncodeVarint((uint)dataLength+1), .. filePartitionData, 0];
 
     }
