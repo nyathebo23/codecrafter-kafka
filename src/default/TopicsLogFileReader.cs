@@ -176,14 +176,13 @@ class TopicsLogFileReader
         int startBatchIndex = 0;
 
         int partitionInd = Utils.BytesToInt32(partitionID);
-        List<string> topicsName = GetTopicName(topicUUID);
+        string topicName = GetTopicName(topicUUID);
         byte[] blank24 = new byte[24];
         Array.Fill<byte>(blank24, 0);
         byte[] blank4 = [0, 0, 0, 0];
-        if (topicsName.Count == 0)
+        if (topicName.Length == 0)
             return [2, .. blank4, 0, 100, .. blank24, 1, .. blank4, 1, 0];
-        Console.WriteLine($"{(topicsName.Count == 2 ? topicsName[1] : "")} {topicsName[0]} ");
-        string topicName = topicsName[0];
+
         string filepath = $"/tmp/kraft-combined-logs/{topicName}-{partitionInd}/00000000000000000000.log";
         byte[] filePartitionData = File.ReadAllBytes(filepath);
         uint recordsLength = Utils.BytesToUInt32(filePartitionData[offsetRecord..startIndex]);
@@ -223,17 +222,16 @@ class TopicsLogFileReader
             }
         }
         //byte[] recordArrayBytes = ConcatByteArrays(records);
-        return [2, .. partitionID, 0, 0, .. blank24, 1, .. blank4, (byte)(recordBatchesCount+1), .. filePartitionData, 0];
+        return [2, .. partitionID, 0, 0, .. blank24, 1, .. blank4, ..Utils.EncodeVarint((uint)dataLength+1), .. filePartitionData, 0];
 
     }
 
-    private List<string> GetTopicName(byte[] topicUUID)
+    private string GetTopicName(byte[] topicUUID)
     {
         int dataLength = filedata.Length;
         int startIndex = offsetRecord + 4;
         uint recordsLength = Utils.BytesToUInt32(filedata[offsetRecord..startIndex]);
         int recordsCount = 0;
-        List<string> topicsName = [];
         while (startIndex < dataLength)
         {
             if (recordsCount == recordsLength)
@@ -252,13 +250,13 @@ class TopicsLogFileReader
                 if (CompareArray(topicUUID, filedata[startIndUUID..(startIndUUID + 16)]))
                 {
                     string name = Encoding.UTF8.GetString(filedata, nextIndex, nameLength);
-                    topicsName.Add(name);
+                    return name;
                 }
             }
             recordsCount += 1;
             startIndex += recordLength;
         }
-        return topicsName;
+        return "";
     }
 
 }
