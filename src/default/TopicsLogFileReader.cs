@@ -212,7 +212,7 @@ class TopicsLogFileReader
             if (recordsCount == recordsLength)
             {
                 //records.Add(filePartitionData[startBatchIndex..startIndex]);
-                Console.WriteLine($"{startBatchIndex} {startIndex} {filePartitionData.Length}");
+                Console.WriteLine($"{startBatchIndex} {startIndex} {recordsLength} {filePartitionData.Length}");
                 recordBatchesCount++;
                 if (startIndex >= dataLength) break;
                 startBatchIndex = startIndex;
@@ -221,10 +221,8 @@ class TopicsLogFileReader
                 recordsLength = Utils.BytesToUInt32(filePartitionData[(startIndex - 4)..startIndex]);
             }
         }
-        
-
         //byte[] recordArrayBytes = ConcatByteArrays(records);
-        return [2, .. partitionID, 0, 0, .. blank24, 1, .. blank4, (byte)(recordBatchesCount+1), .. filePartitionData[startBatchIndex..], 0];
+        return [2, .. partitionID, 0, 0, .. blank24, 1, .. blank4, (byte)(recordBatchesCount+1), .. filePartitionData, 0];
 
     }
 
